@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlaskのBlueprintとは何か ｜ 気になったこと</title>
+<meta name="description" content="FlaskのBlueprintを、何を解決するのか、ファイル構成、登録のしかた、url_forの書き方、はまりどころまで、手元で動かした事例つきで整理した記録。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<link rel="stylesheet" href="post.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-photo" src="../../img/flask-blueprint/blueprint.jpg" width="1440" height="900" alt="auth・blog・apiの3つのBlueprintを、create_appの中でregister_blueprintして1つのFlaskアプリにまとめる模式図">
+  <div class="hero-card">
+    <div class="hero-top">
+      <a class="hero-home" href="../../">気になったこと</a>
+      <ul class="tags" aria-label="タグ">
+        <li><a class="tag" href="../../?tag=プログラミング">プログラミング</a></li>
+        <li><a class="tag" href="../../?tag=設計">設計</a></li>
+      </ul>
+    </div>
+    <h1>FlaskのBlueprintとは何か</h1>
+    <p class="hero-lead">Flaskは<code>app.py</code>1枚で始められるのが良さだが、画面とAPIが増えるとすぐ1000行を超える。そこで出てくるのがBlueprint。名前は知っているけれど「ただのファイル分割と何が違うのか」をはっきり言えなかったので、手元で動かして整理した。</p>
+    <dl class="hero-facts">
+      <div><dt>ひとことで</dt><dd>機能ごとの「ルートの束」</dd></div>
+      <div><dt>登場</dt><dd>Flask 0.7（2011年）</dd></div>
+      <div><dt>試した版</dt><dd>Flask 3.1.3</dd></div>
+    </dl>
+    <div class="hero-foot">
+      <a class="btn" href="#examples-h">事例を見る</a>
+      <a href="#conclusion">結論だけ読む</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="learn wrap" aria-labelledby="learn-h">
+  <h2 id="learn-h" class="rise">この記事でわかること</h2>
+  <div class="learn-body">
+    <ul class="learn-list">
+      <li class="rise" style="--i:1"><a href="#what-h">何か</a><span>何を解決するのか、何を持てるのか</span></li>
+      <li class="rise" style="--i:2"><a href="#examples-h">事例</a><span>ファイル構成、Blueprintの作り方、登録、url_for</span></li>
+      <li class="rise" style="--i:3"><a href="#pitfall-h">はまりどころ</a><span>404、テンプレートの上書き、二重登録</span></li>
+      <li class="rise" style="--i:4"><a href="#faq-h">気になる点</a><span>Djangoのアプリ、FastAPIのAPIRouterとの違い</span></li>
+    </ul>
+    <p class="learn-short rise" style="--i:3"><strong>先に結論。</strong>Blueprintは<strong>ルート、前処理、エラー処理、テンプレート、静的ファイルを「機能ごとの束」にして、あとからアプリに登録する仕組み</strong>。束ごとに<strong>URLの頭（<code>/auth</code>、<code>/api/v1</code>）とエンドポイント名の頭（<code>auth.login</code>）がつく</strong>ので、ファイルを分けても名前がぶつからない。<code>create_app()</code>（アプリファクトリ）と組み合わせて、<code>register_blueprint</code>を並べるのが定番の形。</p>
+  </div>
+</section>
+
+<section class="intro wrap" aria-labelledby="what-h">
+  <div class="intro-text">
+    <h2 id="what-h" class="rise">何か：アプリの「設計図」を先に書いておく</h2>
+    <p class="rise" style="--i:1">blueprintは「設計図」。<strong>Blueprintそのものはアプリではなく、「アプリに登録されたら、こういうルートや処理を足す」という記録</strong>を持っているだけ。<code>register_blueprint</code>された瞬間に、その記録がアプリに書き写される。</p>
+    <ul class="intro-points rise" style="--i:2">
+      <li><strong>ただのファイル分割との違い</strong>：<code>@app.route</code>を別ファイルに書くだけだと、全ファイルが<code>app</code>を<code>import</code>することになり、循環importになりやすい。Blueprintは<code>app</code>を知らずに書けるので、この問題が消える</li>
+      <li><strong>名前空間</strong>：<code>auth</code>の<code>index</code>と<code>blog</code>の<code>index</code>が<code>auth.index</code>と<code>blog.index</code>になり、関数名がかぶっても困らない</li>
+      <li><strong>URLの頭をまとめて変えられる</strong>：<code>url_prefix="/api/v1"</code>を登録時に渡すだけで、中のルートが全部その下に移る</li>
+      <li><strong>使い回せる</strong>：同じBlueprintを別のアプリや別のURLの頭で登録できる（拡張機能の管理画面などがこの形）</li>
+    </ul>
+    <p class="rise" style="--i:3">前の記事の<a href="../mixin/">ミックスイン</a>が「クラスに機能を混ぜる」ものだとすると、Blueprintは<strong>「アプリに機能の束を差し込む」</strong>もの。継承ではなく登録で組み立てる。</p>
+  </div>
+  <figure class="intro-plates">
+    <div class="plate rise" style="--i:2">
+      <img src="../../img/flask-blueprint/blueprint.jpg" width="1440" height="900" alt="3つのBlueprintをcreate_appで1つのアプリに登録する模式図" loading="lazy" decoding="async">
+      <figcaption>機能ごとのBlueprintを、create_app()で1つのアプリに登録する（自分で描いた模式図）</figcaption>
+    </div>
+  </figure>
+</section>
+
+<section class="changes" aria-labelledby="has-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="has-h" class="rise">Blueprintが持てるもの</h2>
+      <p class="rise" style="--i:1"><code>app</code>でできることの多くは、Blueprintでも書ける。違いは<strong>効く範囲</strong>。<code>bp.〜</code>はそのBlueprintの中だけ、<code>bp.app_〜</code>はアプリ全体に効く。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">Blueprintで書けるものと効く範囲</caption>
+      <thead><tr><th scope="col">書けるもの</th><th scope="col">Blueprintの中だけ</th><th scope="col">アプリ全体</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ルート</th><td data-label="Blueprintの中だけ"><code>@bp.route</code>、<code>@bp.get</code>、<code>@bp.post</code></td><td data-label="アプリ全体">（ルートは常にアプリに登録される）</td></tr>
+        <tr><th scope="row">前処理・後処理</th><td data-label="Blueprintの中だけ"><code>@bp.before_request</code>、<code>@bp.after_request</code></td><td data-label="アプリ全体"><code>@bp.before_app_request</code>、<code>@bp.after_app_request</code></td></tr>
+        <tr><th scope="row">エラー処理</th><td data-label="Blueprintの中だけ"><code>@bp.errorhandler(404)</code></td><td data-label="アプリ全体"><code>@bp.app_errorhandler(404)</code></td></tr>
+        <tr><th scope="row">テンプレート</th><td data-label="Blueprintの中だけ"><code>template_folder="templates"</code></td><td data-label="アプリ全体">アプリの<code>templates/</code>が優先（後述）</td></tr>
+        <tr><th scope="row">静的ファイル</th><td data-label="Blueprintの中だけ"><code>static_folder="static"</code>（<code>url_for('auth.static', ...)</code>）</td><td data-label="アプリ全体">アプリの<code>static</code></td></tr>
+        <tr><th scope="row">テンプレート用の関数</th><td data-label="Blueprintの中だけ"><code>@bp.context_processor</code></td><td data-label="アプリ全体"><code>@bp.app_context_processor</code>、<code>@bp.app_template_filter</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="examples-h">
+  <h2 id="examples-h" class="rise">事例：ブログを3つのBlueprintに分ける</h2>
+  <p class="rise" style="--i:1">ログイン（<code>auth</code>）、記事の画面（<code>blog</code>）、JSONのAPI（<code>api</code>）の3つに分けた小さなブログ。下のコードはFlask 3.1.3で実際に動かし、結果もそのまま載せている。</p>
+
+  <h3 class="ex-h rise">1. ファイル構成</h3>
+  <p class="rise">機能ごとにフォルダを作り、その中で<code>bp</code>を1つ作る。公式チュートリアル（Flaskr）もほぼこの形。</p>
+  <figure class="code rise">
+<pre><code>myapp/
+  __init__.py        ← create_app() で Blueprint を登録する
+  auth/
+    __init__.py      ← bp = Blueprint("auth", ...)
+    templates/auth/login.html
+  blog/
+    __init__.py      ← bp = Blueprint("blog", ...)
+  api/
+    __init__.py      ← bp = Blueprint("api", ...)</code></pre>
+    <figcaption>小さいうちは <code>auth.py</code>、<code>blog.py</code> のように1ファイル1Blueprintでもいい</figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">2. Blueprintを作る</h3>
+  <p class="rise"><code>Blueprint(名前, __name__, url_prefix=...)</code>。1つ目の引数がエンドポイント名の頭になる。<code>app</code>は一度も出てこない。</p>
+  <figure class="code rise">
+<pre><code># myapp/auth/__init__.py
+from flask import Blueprint, url_for
+
+bp = Blueprint("auth", __name__, url_prefix="/auth")
+
+@bp.route("/login")
+def login():
+    return f"ログイン画面（戻り先: {url_for('blog.index')}）"
+
+@bp.before_request
+def only_auth():
+    print("auth の中だけで動く前処理")
+
+
+# myapp/blog/__init__.py
+from flask import Blueprint, url_for
+
+bp = Blueprint("blog", __name__)
+
+@bp.route("/")
+def index():
+    return f"記事一覧（ログインは {url_for('auth.login')}）"
+
+@bp.route("/posts/&lt;int:post_id&gt;")
+def show(post_id):
+    # 同じBlueprintの中なら「.index」と書ける
+    return f"記事 {post_id}（同じBP内は {url_for('.index')}）"
+
+
+# myapp/api/__init__.py
+from flask import Blueprint, jsonify
+
+bp = Blueprint("api", __name__)
+
+@bp.get("/posts")
+def posts():
+    return jsonify([{"id": 1, "title": "ミックスインとは何か"}])
+
+@bp.errorhandler(404)
+def not_found(e):
+    return jsonify(error="not found"), 404</code></pre>
+    <figcaption><code>url_for</code>は「Blueprint名.関数名」。同じBlueprintの中だけ、先頭の点で省略できる</figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">3. アプリファクトリで登録する</h3>
+  <p class="rise"><code>create_app()</code>の中で<code>import</code>して<code>register_blueprint</code>する。<code>url_prefix</code>は登録側でも渡せて、こちらが優先される。</p>
+  <figure class="code rise">
+<pre><code># myapp/__init__.py
+from flask import Flask
+
+def create_app():
+    app = Flask(__name__)
+
+    from .auth import bp as auth_bp
+    from .blog import bp as blog_bp
+    from .api import bp as api_bp
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(blog_bp)
+    app.register_blueprint(api_bp, url_prefix="/api/v1")
+    return app</code></pre>
+    <figcaption><code>flask --app myapp run</code> で起動できる（<code>create_app</code>は自動で探される）</figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">4. 動かした結果</h3>
+  <p class="rise">テスト用クライアントで叩いて、URLの一覧も出した。エンドポイント名に<code>blog.</code>や<code>api.</code>がついているのがBlueprintの効果。</p>
+  <figure class="code rise">
+<pre><code>GET /              200  記事一覧（ログインは /auth/login）
+GET /posts/3       200  記事 3（同じBP内は /）
+GET /auth/login    200  ログイン画面（戻り先: /）
+                        ※ ログに「auth の中だけで動く前処理」
+GET /api/v1/posts  200  [{"id":1,"title":"ミックスインとは何か"}]
+
+# app.url_map の中身（エンドポイント名 → URL）
+api.posts   /api/v1/posts
+auth.login  /auth/login
+blog.index  /
+blog.show   /posts/&lt;int:post_id&gt;
+static      /static/&lt;path:filename&gt;</code></pre>
+    <figcaption><code>before_request</code>は<code>/auth/login</code>のときだけ動き、<code>/</code>や<code>/api/v1/posts</code>では動かなかった</figcaption>
+  </figure>
+
+  <div class="verdict-cols">
+    <div class="verdict-col rise" style="--i:1">
+      <h3>分け方の目安</h3>
+      <ul>
+        <li><strong>機能で分ける</strong>：<code>auth</code>、<code>blog</code>、<code>admin</code>、<code>api</code>のように、URLの頭と担当がそろう単位で</li>
+        <li><strong>画面とAPIは分ける</strong>：エラーをHTMLで返すかJSONで返すかが違うので、<code>errorhandler</code>をBlueprintごとに持てるのが効く</li>
+        <li><strong>APIの版は<code>url_prefix</code>で</strong>：<code>/api/v1</code>、<code>/api/v2</code>を登録時に決める</li>
+      </ul>
+    </div>
+    <div class="verdict-col rise" style="--i:2">
+      <h3>やりすぎの目安</h3>
+      <ul>
+        <li><strong>ルートが1〜2個のBlueprint</strong>：フォルダを増やすほどの得がない</li>
+        <li><strong>モデル（DB）で分ける</strong>：<code>user</code>、<code>post</code>、<code>comment</code>…と表ごとに切ると、画面をまたぐ処理の置き場に困る</li>
+        <li><strong>Blueprint同士が<code>import</code>し合う</strong>：共通の処理は<code>services/</code>などに出す</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="changes" aria-labelledby="pitfall-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="pitfall-h" class="rise">はまりどころ</h2>
+      <p class="rise" style="--i:1">どれも手元で再現して確かめた。特に1つ目は、APIのBlueprintを作ると一度は踏む。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">Blueprintのはまりどころ</caption>
+      <thead><tr><th scope="col">問題</th><th scope="col">何が起きるか</th><th scope="col">対策</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">BP の 404 が効かない</th><td data-label="何が起きるか"><code>@bp.errorhandler(404)</code>を書いても、<code>/api/v1/nope</code>のような<strong>存在しないURL</strong>はHTMLの404になる。URLが見つからない時点では、どのBlueprintの話か決まらないから。効くのはBlueprintの関数の中で<code>abort(404)</code>したときだけ</td><td data-label="対策"><code>@app.errorhandler(404)</code>（か<code>app_errorhandler</code>）で受けて、<code>request.path</code>が<code>/api/</code>で始まるならJSONを返す</td></tr>
+        <tr><th scope="row">テンプレートが上書きされる</th><td data-label="何が起きるか">アプリの<code>templates/login.html</code>とBlueprintの<code>templates/login.html</code>があると、<strong>アプリ側が勝つ</strong>。Blueprint同士でも、先に登録した方が勝つ</td><td data-label="対策">Blueprintの中でもう一段フォルダを切る（<code>auth/templates/auth/login.html</code>）。<code>render_template("auth/login.html")</code>で呼ぶ</td></tr>
+        <tr><th scope="row">同じ BP を二度登録</th><td data-label="何が起きるか"><code>ValueError: The name 'api' is already registered for this blueprint. Use 'name=' to provide a unique name.</code></td><td data-label="対策"><code>register_blueprint(bp, url_prefix="/api/v2", name="api_v2")</code>のように別名をつける</td></tr>
+        <tr><th scope="row">あとから登録</th><td data-label="何が起きるか">一度リクエストを処理したあとに<code>register_blueprint</code>すると<code>AssertionError</code>（もう設定は変えられない）</td><td data-label="対策">登録は<code>create_app()</code>の中で済ませる。テストでもアプリを作り直す</td></tr>
+        <tr><th scope="row">url_for の名前</th><td data-label="何が起きるか"><code>url_for('login')</code>は<code>BuildError</code>。Blueprintに入れた時点で名前は<code>auth.login</code>になっている</td><td data-label="対策">いつも「Blueprint名.関数名」で書く。同じBlueprintの中だけ<code>'.login'</code>でよい</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-inner faq-solo">
+    <div class="faq-left">
+      <h2 id="faq-h" class="rise">気になる点</h2>
+      <dl class="faq-facts rise" style="--i:1">
+        <div><dt>調べた日</dt><dd>2026年11月30日</dd></div>
+        <div><dt>一次情報</dt><dd>Flask公式ドキュメント（Blueprints、Application Factories、チュートリアル）</dd></div>
+        <div><dt>自分で試したか</dt><dd>Flask 3.1.3で、記事のコードとはまりどころを全部実行</dd></div>
+      </dl>
+      <div class="qa">
+        <details class="rise">
+          <summary>Blueprintの中にBlueprintは入れられる？</summary>
+          <p>Flask 2.0から入れられる。<code>parent.register_blueprint(child)</code>とすると、URLの頭は<code>/parent/child</code>、エンドポイント名は<code>parent.child.index</code>のように重なる。<code>api</code>の下に<code>v1</code>、<code>v2</code>をぶら下げるような使い方ができる。</p>
+        </details>
+        <details class="rise">
+          <summary>Djangoの「アプリ」と同じ？</summary>
+          <p>役割は近いが、Djangoのアプリはモデル（DBの表）やマイグレーション、管理画面まで持つ大きな単位。Blueprintはルートと周辺の処理だけで、DBはSQLAlchemyなど別の道具で扱う。Blueprintのほうが薄い。</p>
+        </details>
+        <details class="rise">
+          <summary>FastAPIの APIRouter とは？</summary>
+          <p>ほぼ同じ発想。<code>APIRouter(prefix="/auth")</code>にルートを書き、<code>app.include_router(router)</code>で登録する。FastAPIでは依存性（<code>dependencies=[...]</code>）をRouter単位で付けられて、Flaskの<code>bp.before_request</code>に当たる。</p>
+        </details>
+        <details class="rise">
+          <summary>小さいアプリでも使うべき？</summary>
+          <p>ルートが10個くらいまでなら<code>app.py</code>1枚でいい。ただ、あとから分けるときに<code>url_for</code>の名前が全部変わる（<code>index</code>→<code>blog.index</code>）ので、育ちそうなら最初からBlueprint1つで始めておくと楽。</p>
+        </details>
+      </div>
+      <a class="btn faq-btn" href="https://flask.palletsprojects.com/en/stable/blueprints/" rel="noopener">Flask公式のBlueprintsの説明を見る</a>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion" class="conclusion wrap" aria-labelledby="conclusion-h">
+  <h2 id="conclusion-h" class="rise">結論</h2>
+  <ul class="conclusion-list">
+    <li class="rise"><strong>Blueprintは、機能ごとの「ルートの束」。</strong>ルート、前処理、エラー処理、テンプレートをまとめ、あとからアプリに登録する</li>
+    <li class="rise" style="--i:1"><strong>ファイル分割との違いは2つ。</strong><code>app</code>を知らずに書けるので循環importにならない。URLとエンドポイント名に頭がつくので名前がぶつからない</li>
+    <li class="rise" style="--i:2"><strong>定番は create_app() ＋ register_blueprint。</strong><code>url_prefix</code>は登録時に決められ、APIの版分けにも使える</li>
+    <li class="rise" style="--i:3"><strong>url_for は「Blueprint名.関数名」。</strong>同じBlueprintの中だけ<code>'.index'</code>と省略できる</li>
+    <li class="rise" style="--i:4"><strong>404とテンプレートに注意。</strong>存在しないURLの404はアプリ側で受ける。テンプレートはBlueprint名のフォルダを一段挟む</li>
+  </ul>
+  <p class="conclusion-close rise">Flaskで何か作り始めるなら、最初から<code>create_app()</code>とBlueprint1つで始めておく。画面とAPIが増えたら、機能ごとにBlueprintを足していく。</p>
+</section>
+
+</main>
+
+<footer class="back">
+  <div class="back-card">
+    <div class="back-msg">
+      <h2>調べたところ</h2>
+      <ul class="sources">
+        <li><a href="https://flask.palletsprojects.com/en/stable/blueprints/" rel="noopener">Flask　Modular Applications with Blueprints</a></li>
+        <li><a href="https://flask.palletsprojects.com/en/stable/patterns/appfactories/" rel="noopener">Flask　Application Factories</a></li>
+        <li><a href="https://flask.palletsprojects.com/en/stable/tutorial/views/" rel="noopener">Flask　Tutorial: Blueprints and Views</a></li>
+        <li><a href="https://flask.palletsprojects.com/en/stable/errorhandling/" rel="noopener">Flask　Handling Application Errors</a></li>
+        <li><a href="https://flask.palletsprojects.com/en/stable/api/#blueprint-objects" rel="noopener">Flask　API: Blueprint Objects</a></li>
+        <li><a href="https://fastapi.tiangolo.com/tutorial/bigger-applications/" rel="noopener">FastAPI　Bigger Applications - Multiple Files</a></li>
+      </ul>
+    </div>
+    <div class="back-addr">
+      <p class="back-sign">気になったこと</p>
+      <ul class="back-links">
+        <li><a href="../../">記録の一覧へ</a></li>
+        <li><a href="../../?tag=プログラミング">プログラミングの記録</a></li>
+      </ul>
+    </div>
+    <p class="imprint">画像：Blueprintの模式図は自分で作ったもの。情報は2026年11月30日時点。コードとはまりどころはFlask 3.1.3（Python 3）で実行して確かめた。エラーメッセージの文言は版によって変わることがある。</p>
+  </div>
+</footer>
+
+<script src="../../js/rise.js"></script>
+</body>
+</html>
