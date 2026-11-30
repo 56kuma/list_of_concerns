@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ミックスインとは何か ｜ 気になったこと</title>
+<meta name="description" content="プログラミングのミックスイン（mixin）を、名前の由来、継承との違い、Python・Ruby・TypeScript・Dartでの書き方、はまりどころと代わりの手まで、事例つきで整理した記録。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<link rel="stylesheet" href="post.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-photo" src="../../img/mixin/mixin.jpg" width="1440" height="900" alt="本体のクラスUserに、Timestamp・SoftDelete・ToJsonの3つのミックスインを足して、機能をまとめ持ったクラスができる模式図">
+  <div class="hero-card">
+    <div class="hero-top">
+      <a class="hero-home" href="../../">気になったこと</a>
+      <ul class="tags" aria-label="タグ">
+        <li><a class="tag" href="../../?tag=プログラミング">プログラミング</a></li>
+        <li><a class="tag" href="../../?tag=設計">設計</a></li>
+      </ul>
+    </div>
+    <h1>ミックスインとは何か</h1>
+    <p class="hero-lead">Pythonの<code>LoginRequiredMixin</code>、Rubyの<code>include Comparable</code>、Dartの<code>with</code>。言葉としては何度も見てきたのに、人に説明しようとすると継承との違いがうまく言えない。名前の由来から、各言語での書き方、使いどころまで整理した。</p>
+    <dl class="hero-facts">
+      <div><dt>ひとことで</dt><dd>機能だけを足す部品クラス</dd></div>
+      <div><dt>生まれ</dt><dd>1980年ごろのLisp（Flavors）</dd></div>
+      <div><dt>関係</dt><dd>is-a ではなく can-do</dd></div>
+    </dl>
+    <div class="hero-foot">
+      <a class="btn" href="#examples-h">事例を見る</a>
+      <a href="#conclusion">結論だけ読む</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="learn wrap" aria-labelledby="learn-h">
+  <h2 id="learn-h" class="rise">この記事でわかること</h2>
+  <div class="learn-body">
+    <ul class="learn-list">
+      <li class="rise" style="--i:1"><a href="#what-h">何か</a><span>名前の由来と、継承との違い</span></li>
+      <li class="rise" style="--i:2"><a href="#examples-h">事例</a><span>Python・Ruby・TypeScript・Dart</span></li>
+      <li class="rise" style="--i:3"><a href="#pitfall-h">はまりどころ</a><span>名前の衝突、隠れた依存、読む順番</span></li>
+      <li class="rise" style="--i:4"><a href="#faq-h">気になる点</a><span>トレイト、インターフェース、合成との違い</span></li>
+    </ul>
+    <p class="learn-short rise" style="--i:3"><strong>先に結論。</strong>ミックスインは<strong>単体では使わず、ほかのクラスに混ぜて機能を足すための小さなクラス（やモジュール）</strong>。継承が「〇〇は△△の一種（is-a）」を表すのに対し、ミックスインは「〇〇は□□ができる（can-do）」を足す。<strong>親を1つに保ったまま、横断的な機能（日時の記録、比較、JSON化、ログイン必須など）を部品として使い回せる</strong>のが利点。ただし混ぜすぎると、どのメソッドがどこから来たか追えなくなる。</p>
+  </div>
+</section>
+
+<section class="intro wrap" aria-labelledby="what-h">
+  <div class="intro-text">
+    <h2 id="what-h" class="rise">何か：アイスクリームのトッピングから来た名前</h2>
+    <p class="rise" style="--i:1">mixin は、もともと<strong>アイスクリームに混ぜ込むトッピング</strong>（ナッツやクッキーのかけら）のこと。</p>
+    <ul class="intro-points rise" style="--i:2">
+      <li><strong>1980年ごろ</strong>：MITのLispマシン用のオブジェクト指向拡張 <strong>Flavors</strong>（Howard Cannon）で使われ始めた。開発者たちが通っていた、マサチューセッツ州サマービルの<strong>Steve's Ice Cream</strong>が、注文に応じてトッピングを混ぜ込む店で、その呼び名を借りた。クラスを「味（flavor）」と呼んでいたのもこの店から</li>
+      <li><strong>1990年</strong>：Gilad BrachaとWilliam Cookの論文「Mixin-based Inheritance」で、継承の一つの形として整理される</li>
+      <li><strong>その後</strong>：Ruby（<code>module</code>と<code>include</code>）、Python（多重継承の慣習）、Scala（<code>trait</code>）、Dart（<code>mixin</code>キーワード）、TypeScript（クラスを返す関数）など、言語ごとに違う形で入った</li>
+    </ul>
+    <p class="rise" style="--i:3">要点は<strong>「土台（アイス）があって、そこに混ぜる」</strong>という関係。ミックスインだけでインスタンスを作ることは想定しない。</p>
+  </div>
+  <figure class="intro-plates">
+    <div class="plate rise" style="--i:2">
+      <img src="../../img/mixin/mixin.jpg" width="1440" height="900" alt="本体のクラスに3つのミックスインを足して1つのクラスにする模式図" loading="lazy" decoding="async">
+      <figcaption>本体＋ミックスイン＝機能をまとめ持ったクラス（自分で描いた模式図）</figcaption>
+    </div>
+  </figure>
+</section>
+
+<section class="changes" aria-labelledby="diff-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="diff-h" class="rise">継承・インターフェース・合成との違い</h2>
+      <p class="rise" style="--i:1">どれも「クラスに機能を持たせる」手段だが、<strong>何を受け継ぐか</strong>と<strong>何個まで持てるか</strong>が違う。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">ミックスインと似た仕組みの比較</caption>
+      <thead><tr><th scope="col">仕組み</th><th scope="col">受け継ぐもの</th><th scope="col">表す関係</th><th scope="col">いくつ持てるか</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">継承</th><td data-label="受け継ぐもの">実装と型の両方</td><td data-label="表す関係">is-a（犬は動物の一種）</td><td data-label="いくつ持てるか">多くの言語で親は1つ</td></tr>
+        <tr><th scope="row">インターフェース</th><td data-label="受け継ぐもの">約束（メソッドの名前と型）だけ。実装は自分で書く</td><td data-label="表す関係">can-do（の約束）</td><td data-label="いくつ持てるか">いくつでも</td></tr>
+        <tr><th scope="row">ミックスイン</th><td data-label="受け継ぐもの">実装（メソッド本体）。状態を持つこともある</td><td data-label="表す関係">can-do（の実装つき）</td><td data-label="いくつ持てるか">いくつでも</td></tr>
+        <tr><th scope="row">合成（委譲）</th><td data-label="受け継ぐもの">何も受け継がない。部品をフィールドに持って呼ぶ</td><td data-label="表す関係">has-a（車はエンジンを持つ）</td><td data-label="いくつ持てるか">いくつでも</td></tr>
+      </tbody>
+    </table>
+    <p class="rise" style="--i:2">ざっくり言うと、ミックスインは<strong>「実装つきのインターフェース」</strong>。Javaの<code>default</code>メソッドつきインターフェースも、実質これに近い。</p>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="examples-h">
+  <h2 id="examples-h" class="rise">事例：4つの言語で同じことをする</h2>
+  <p class="rise" style="--i:1">どれも自分の手元で動かして確かめた（TypeScriptは型を外したJavaScriptで実行）。</p>
+
+  <h3 class="ex-h rise">Python：多重継承の慣習としてのミックスイン</h3>
+  <p class="rise">Pythonに専用の構文はない。<strong>名前を<code>〜Mixin</code>で終わらせ、本体のクラスより左に並べる</strong>のが慣習。DjangoのクラスベースビューやDjango REST frameworkで大量に使われている。</p>
+  <figure class="code rise">
+<pre><code>import json
+from datetime import datetime
+
+class TimestampMixin:
+    def touch(self):
+        self.updated_at = datetime.now()
+
+class JsonMixin:
+    def to_json(self):
+        return json.dumps(self.__dict__, default=str, ensure_ascii=False)
+
+class User(TimestampMixin, JsonMixin):
+    def __init__(self, name):
+        self.name = name
+
+u = User("たろう")
+u.touch()
+print(u.to_json())
+# {"name": "たろう", "updated_at": "2026-11-30 03:43:29.901203"}
+print([c.__name__ for c in User.__mro__])
+# ['User', 'TimestampMixin', 'JsonMixin', 'object']</code></pre>
+    <figcaption>メソッドを探す順番（MRO）は左から。実務の定番は Django の <code>class MyView(LoginRequiredMixin, ListView)</code></figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">Ruby：module を include する</h3>
+  <p class="rise">Rubyはクラスの親を1つに限る代わりに、<strong><code>module</code>を<code>include</code>して機能を足す</strong>のが言語の中心にある。標準の<code>Comparable</code>は「<code>&lt;=&gt;</code>を1つ書けば、<code>&lt;</code> <code>&gt;</code> <code>between?</code> <code>clamp</code>などが全部手に入る」という、ミックスインの手本のような部品。</p>
+  <figure class="code rise">
+<pre><code>module Greetable
+  def greet
+    "こんにちは、#{name}です"   # name は混ぜ込み先にある前提
+  end
+end
+
+class Person
+  include Greetable
+  include Comparable
+  attr_reader :name, :age
+  def initialize(name, age) = (@name, @age = name, age)
+  def &lt;=&gt;(other) = age &lt;=&gt; other.age
+end
+
+a = Person.new("たろう", 6)
+b = Person.new("はなこ", 36)
+a.greet          # =&gt; "こんにちは、たろうです"
+a &lt; b            # =&gt; true（Comparable がくれた）
+[b, a].min.name  # =&gt; "たろう"
+Person.ancestors # =&gt; [Person, Comparable, Greetable, Object, ...]</code></pre>
+    <figcaption><code>Enumerable</code>も同じ形で、<code>each</code>を1つ書けば<code>map</code>や<code>select</code>が使える。Railsの<code>ActiveSupport::Concern</code>もこの上に作られている</figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">TypeScript：クラスを受け取ってクラスを返す関数</h3>
+  <p class="rise">TypeScript（JavaScript）は<strong>クラスが値</strong>なので、「親クラスを引数にとり、それを継承したクラスを返す関数」でミックスインを作る。公式ハンドブックにも載っている形。</p>
+  <figure class="code rise">
+<pre><code>type Constructor&lt;T = {}&gt; = new (...args: any[]) =&gt; T;
+
+function Timestamped&lt;TBase extends Constructor&gt;(Base: TBase) {
+  return class extends Base {
+    createdAt = new Date();
+  };
+}
+
+function Serializable&lt;TBase extends Constructor&gt;(Base: TBase) {
+  return class extends Base {
+    toJSON() { return { ...this }; }
+  };
+}
+
+class Entity { constructor(public id: number) {} }
+
+// 内側から順に混ぜる
+class User extends Serializable(Timestamped(Entity)) {}
+
+const u = new User(1);
+u.id;         // 1
+u.createdAt;  // Date
+u.toJSON();   // { id: 1, createdAt: ... }</code></pre>
+    <figcaption>型も正しく推論される。ただしネストが深くなると読みにくいので、2〜3個までにとどめたい</figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">Dart（Flutter）：mixin と with が言語にある</h3>
+  <p class="rise">Dartは<strong><code>mixin</code>というキーワード</strong>を持つ珍しい言語。<code>on</code>で「どのクラスにしか混ぜられないか」を制限できるのが便利。Flutterの<code>SingleTickerProviderStateMixin</code>（アニメーション用）は毎日のように見る。</p>
+  <figure class="code rise">
+<pre><code>abstract class Animal {
+  String get name;
+}
+
+mixin Swimmer {
+  void swim() =&gt; print('泳ぐ');
+}
+
+// Animal にしか混ぜられない。name を安全に使える
+mixin Flyer on Animal {
+  void fly() =&gt; print('$name が飛ぶ');
+}
+
+class Duck extends Animal with Swimmer, Flyer {
+  @override
+  String get name =&gt; 'アヒル';
+}
+
+// Flutter での定番
+class _MyState extends State&lt;MyWidget&gt;
+    with SingleTickerProviderStateMixin { ... }</code></pre>
+    <figcaption><code>on</code>のおかげで、Rubyの例のような「<code>name</code>がある前提」を型で書ける</figcaption>
+  </figure>
+
+  <div class="verdict-cols">
+    <div class="verdict-col rise" style="--i:1">
+      <h3>向いている場面</h3>
+      <ul>
+        <li><strong>横断的な機能</strong>：作成・更新日時、論理削除、ログ出力、JSON化、キャッシュなど、親子関係と関係なく多くのクラスが欲しがるもの</li>
+        <li><strong>「1つ書けば全部もらえる」部品</strong>：Rubyの<code>Comparable</code>・<code>Enumerable</code>のように、小さな約束と引き換えに多くのメソッドをくれるもの</li>
+        <li><strong>フレームワークの差し込み口</strong>：Djangoの<code>LoginRequiredMixin</code>、Flutterの<code>TickerProvider</code>のように、決まった振る舞いを宣言的に足すもの</li>
+      </ul>
+    </div>
+    <div class="verdict-col rise" style="--i:2">
+      <h3>向いていない場面</h3>
+      <ul>
+        <li><strong>差し替えたい部品</strong>：テストでモックにしたい、実行時に切り替えたいなら、合成（フィールドに持って渡す）のほうが素直</li>
+        <li><strong>状態をたくさん持つもの</strong>：フィールドが増えるほど、混ぜ込み先との名前の衝突やライフサイクルの食い違いが起きやすい</li>
+        <li><strong>本当に is-a の関係</strong>：その場合は素直に継承でいい</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="changes" aria-labelledby="pitfall-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="pitfall-h" class="rise">はまりどころ</h2>
+      <p class="rise" style="--i:1">Reactは2016年に公式ブログで「Mixins Considered Harmful」（Dan Abramov）を出し、<code>createClass</code>のミックスインをやめてHOC、のちにHooksへ移った。Vueも3でミックスインより<strong>Composition API（コンポーザブル）</strong>を勧めている。理由は下の3つにほぼまとまる。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">ミックスインのはまりどころ</caption>
+      <thead><tr><th scope="col">問題</th><th scope="col">何が起きるか</th><th scope="col">対策</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">名前の衝突</th><td data-label="何が起きるか">2つのミックスインが同じ名前のメソッドを持つと、順番で片方が黙って上書きされる。Pythonで<code>class C(A, B)</code>なら<code>A</code>が勝つ</td><td data-label="対策">名前に接頭辞をつける。1つのミックスインは1つの関心事だけにする</td></tr>
+        <tr><th scope="row">隠れた依存</th><td data-label="何が起きるか">ミックスインが「混ぜ込み先に<code>name</code>がある」「<code>self.request</code>がある」と暗黙に前提していて、外すと壊れる</td><td data-label="対策">Dartの<code>on</code>、Scalaのself型、Pythonの<code>Protocol</code>などで前提を型に書く。書けないならドキュメントに書く</td></tr>
+        <tr><th scope="row">出どころが追えない</th><td data-label="何が起きるか"><code>user.save()</code>がどのミックスイン由来か、読むだけではわからない。5個も6個も混ぜると、呼ばれる順番（MRO）を頭で追えない</td><td data-label="対策"><code>__mro__</code>や<code>ancestors</code>で確かめる。混ぜる数を絞る。合成に置き換えられないか考える</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-inner faq-solo">
+    <div class="faq-left">
+      <h2 id="faq-h" class="rise">気になる点</h2>
+      <dl class="faq-facts rise" style="--i:1">
+        <div><dt>調べた日</dt><dd>2026年11月30日</dd></div>
+        <div><dt>一次情報</dt><dd>各言語の公式ドキュメント（Python、Ruby、TypeScript、Dart）、Bracha &amp; Cook の論文、Reactの公式ブログ</dd></div>
+        <div><dt>自分で試したか</dt><dd>Python・Ruby・JavaScriptの例は手元で実行。Dartは未実行</dd></div>
+      </dl>
+      <div class="qa">
+        <details class="rise">
+          <summary>トレイト（trait）とは何が違う？</summary>
+          <p>ほぼ同じ発想で、言語によって呼び名と細かいルールが違う。PHPやScalaのトレイトはミックスインそのもの。Rustのトレイトは実装を「混ぜる」というより、型に約束（とデフォルト実装）を与える仕組みで、インターフェースに近い。学術的には、トレイトは「状態を持たず、名前の衝突を明示的に解決させる」点でミックスインと区別されることがある。</p>
+        </details>
+        <details class="rise">
+          <summary>多重継承とは何が違う？</summary>
+          <p>Pythonでは仕組みとしては同じ多重継承。違いは使い方の約束で、ミックスインは「単体でインスタンスを作らない」「is-a を表さない」「小さく1つの機能だけ」を守る。だからこそ多重継承の怖さ（ひし形継承など）が問題になりにくい。</p>
+        </details>
+        <details class="rise">
+          <summary>Goには？</summary>
+          <p>Goには継承もミックスインもない。代わりに構造体の埋め込み（embedding）で、埋め込んだ型のメソッドを外から直接呼べる。見た目はミックスインに近いが、実体は合成（委譲）。</p>
+        </details>
+        <details class="rise">
+          <summary>結局、使ったほうがいい？</summary>
+          <p>フレームワークが用意しているミックスイン（Djangoのビュー、Flutterの<code>TickerProvider</code>、Rubyの<code>Comparable</code>）は素直に使えばいい。自分で作るなら「1つの関心事、状態はほぼ持たない、混ぜる数は少なく」を守れる場合だけにして、迷ったら合成から考える。</p>
+        </details>
+      </div>
+      <a class="btn faq-btn" href="https://www.typescriptlang.org/docs/handbook/mixins.html" rel="noopener">TypeScriptのMixinsハンドブックを見る</a>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion" class="conclusion wrap" aria-labelledby="conclusion-h">
+  <h2 id="conclusion-h" class="rise">結論</h2>
+  <ul class="conclusion-list">
+    <li class="rise"><strong>ミックスインは、混ぜて使う機能の部品。</strong>単体では使わず、ほかのクラスに実装つきでメソッドを足す</li>
+    <li class="rise" style="--i:1"><strong>名前はアイスのトッピングから。</strong>1980年ごろMITのFlavorsで、Steve's Ice Creamの「混ぜ込み」を借りた</li>
+    <li class="rise" style="--i:2"><strong>継承は is-a、ミックスインは can-do。</strong>親を1つに保ったまま、日時記録・比較・JSON化・ログイン必須などを横から足せる</li>
+    <li class="rise" style="--i:3"><strong>書き方は言語ごとに違う。</strong>Pythonは多重継承の慣習、Rubyは<code>include</code>、TypeScriptはクラスを返す関数、Dartは<code>mixin</code>と<code>with</code></li>
+    <li class="rise" style="--i:4"><strong>混ぜすぎると追えなくなる。</strong>名前の衝突と隠れた依存に注意。ReactやVueは合成寄りの仕組みに移った</li>
+  </ul>
+  <p class="conclusion-close rise">人に説明するときは「実装つきのインターフェース。is-a じゃなくて can-do を足すもの」で通じる。自分で作るのは小さく1つだけにして、迷ったら合成。</p>
+</section>
+
+</main>
+
+<footer class="back">
+  <div class="back-card">
+    <div class="back-msg">
+      <h2>調べたところ</h2>
+      <ul class="sources">
+        <li><a href="https://en.wikipedia.org/wiki/Mixin" rel="noopener">Wikipedia　Mixin</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Flavors_(programming_language)" rel="noopener">Wikipedia　Flavors (programming language)</a></li>
+        <li><a href="https://dl.acm.org/doi/10.1145/97945.97982" rel="noopener">Bracha &amp; Cook　Mixin-based Inheritance（OOPSLA/ECOOP 1990）</a></li>
+        <li><a href="https://www.typescriptlang.org/docs/handbook/mixins.html" rel="noopener">TypeScript Handbook　Mixins</a></li>
+        <li><a href="https://dart.dev/language/mixins" rel="noopener">Dart　Mixins</a></li>
+        <li><a href="https://docs.ruby-lang.org/ja/latest/class/Comparable.html" rel="noopener">Ruby リファレンス　Comparable</a></li>
+        <li><a href="https://docs.djangoproject.com/en/stable/topics/class-based-views/mixins/" rel="noopener">Django　Using mixins with class-based views</a></li>
+        <li><a href="https://legacy.reactjs.org/blog/2016/07/13/mixins-considered-harmful.html" rel="noopener">React Blog　Mixins Considered Harmful</a></li>
+      </ul>
+    </div>
+    <div class="back-addr">
+      <p class="back-sign">気になったこと</p>
+      <ul class="back-links">
+        <li><a href="../../">記録の一覧へ</a></li>
+        <li><a href="../../?tag=プログラミング">プログラミングの記録</a></li>
+      </ul>
+    </div>
+    <p class="imprint">画像：ミックスインの模式図は自分で作ったもの。情報は2026年11月30日時点。Python・Ruby・JavaScript（TypeScriptから型を外したもの）の例は手元で実行して確かめた。Dartの例は公式ドキュメントの書き方に沿ったもので、未実行。</p>
+  </div>
+</footer>
+
+<script src="../../js/rise.js"></script>
+</body>
+</html>
