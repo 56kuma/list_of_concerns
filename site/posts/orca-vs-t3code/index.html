@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrcaとT3 Code、フォルダ単位でスマホから進めるならどっちか ｜ 気になったこと</title>
+<meta name="description" content="AIエージェントをまとめて動かすOrcaとT3 Codeを比べた。仕事のメモをフォルダごとに置いていて、スマホで仕事を進めたい自分に合うのはどちらか。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<link rel="stylesheet" href="post.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-photo" src="../../img/orca-vs-t3code/compare.jpg" width="1440" height="900" alt="家のPCのフォルダを、OrcaとT3 Codeのスマホアプリから操作する違いを比べた図">
+  <div class="hero-card">
+    <div class="hero-top">
+      <a class="hero-home" href="../../">気になったこと</a>
+      <ul class="tags" aria-label="タグ">
+        <li><a class="tag" href="../../?tag=AI">AI</a></li>
+        <li><a class="tag" href="../../?tag=開発ツール">開発ツール</a></li>
+      </ul>
+    </div>
+    <h1>OrcaとT3 Code、フォルダ単位でスマホから進めるならどっちか</h1>
+    <p class="hero-lead">どちらも、Claude CodeやCodexをまとめて動かす無料のアプリ。仕事のメモはフォルダごとに置いていて、gitでないフォルダも多い。スマホから仕事を進めたい自分には、どちらが合うかを比べた。</p>
+    <dl class="hero-facts">
+      <div><dt>料金</dt><dd>どちらも無料・MIT</dd></div>
+      <div><dt>作業の単位</dt><dd>Orcaはworktree、T3 Codeはフォルダ</dd></div>
+      <div><dt>自分に合うのは</dt><dd>T3 Code</dd></div>
+    </dl>
+    <div class="hero-foot">
+      <a class="btn" href="#diff-h">違いの表を見る</a>
+      <a href="#conclusion">結論だけ読む</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="learn wrap" aria-labelledby="learn-h">
+  <h2 id="learn-h" class="rise">この記事でわかること</h2>
+  <div class="learn-body">
+    <ul class="learn-list">
+      <li class="rise" style="--i:1"><a href="#what-h">2つは何か</a><span>作った会社と立ち位置</span></li>
+      <li class="rise" style="--i:2"><a href="#diff-h">違いの表</a><span>フォルダ、スマホ、外出先</span></li>
+      <li class="rise" style="--i:3"><a href="#pick-h">自分に合うほう</a><span>フォルダ派・スマホ派の場合</span></li>
+      <li class="rise" style="--i:4"><a href="#faq-h">気になる点</a><span>PCの電源、安全、テスト中のアプリ</span></li>
+    </ul>
+    <p class="learn-short rise" style="--i:3"><strong>先に結論。</strong>フォルダごとに仕事をメモしていて、スマホで進めたいなら<strong>T3 Code</strong>。<strong>gitでないフォルダをそのままプロジェクトにでき</strong>、スマホから作業を始めて差分まで見られて、<strong>T3 Connectで外出先からもつながる</strong>。Orcaは作業ごとにgitのworktreeを作るのが基本で、スマホは通知と返事が中心。iOSアプリの説明では家のWi-Fiの中だけ。どちらも作業は家のPCで動くので、<strong>PCは点けたまま</strong>にする。どちらも実機では試していない。</p>
+  </div>
+</section>
+
+<section class="intro wrap" aria-labelledby="what-h">
+  <div class="intro-text">
+    <h2 id="what-h" class="rise">2つは何か</h2>
+    <p class="rise" style="--i:1">どちらもAIのモデルは持っていない。自分が契約しているClaude CodeやCodexを、1つの画面から動かすためのアプリ。</p>
+    <ul class="intro-points rise" style="--i:2">
+      <li><strong>Orca</strong>：Stably AIのデスクトップIDE（orca.dev）。複数のエージェントを並べて動かし、作業ごとにgitのworktreeを作る。11月にSlackやGitHubから自分のエージェントを動かすボット機能が付いた（<a href="../orca-bots/">前に調べた記事</a>）</li>
+      <li><strong>T3 Code</strong>：Theo Browneの会社（T3 Tools）が作っている。エージェントを操作する画面で、デスクトップ版（Mac・Windows・Linux）、Web版、iOS・Android版がある。売りはスマホからのリモート操作</li>
+      <li><strong>共通</strong>：無料、MITライセンス。作業は家のPC（ホスト）で動き、スマホはリモコン役</li>
+    </ul>
+  </div>
+  <figure class="intro-plates">
+    <div class="plate rise" style="--i:2">
+      <img src="../../img/orca-vs-t3code/compare.jpg" width="1440" height="900" alt="OrcaとT3 Codeの、フォルダとスマホまわりの違いの図" loading="lazy" decoding="async">
+      <figcaption>家のPCのフォルダを、スマホからどう操作するかの違い（自分で描いた図）</figcaption>
+    </div>
+  </figure>
+</section>
+
+<section class="changes" aria-labelledby="diff-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="diff-h" class="rise">違いの表</h2>
+      <p class="rise" style="--i:1">自分の要件は「<strong>フォルダ単位で</strong>」「<strong>スマホで進める</strong>」。この2つに関わるところを中心に比べた。出典の多くは個人のブログやGitHubのissue・PRで、公式ドキュメントで確かめられたのは一部。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">OrcaとT3 Codeの比較</caption>
+      <thead><tr><th scope="col">項目</th><th scope="col">Orca</th><th scope="col">T3 Code</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">位置づけ</th><td data-label="Orca">エージェントを並べて動かすデスクトップIDE</td><td data-label="T3 Code">エージェントをまとめて操作する画面</td></tr>
+        <tr><th scope="row">料金</th><td data-label="Orca">無料・MIT（別料金のOrca Cloudあり）</td><td data-label="T3 Code">無料・MIT</td></tr>
+        <tr><th scope="row">作業の単位</th><td data-label="Orca">作業ごとにgitのworktreeが基本。gitでないフォルダは後から対応</td><td data-label="T3 Code">プロジェクト＝フォルダ。公式ドキュメントに「gitリポジトリでなくてよい」とある</td></tr>
+        <tr><th scope="row">スマホでできること</th><td data-label="Orca">通知を受けて、返事や次の指示を送るのが中心</td><td data-label="T3 Code">作業の開始、ファイルを見る、差分の確認、git操作、ターミナルまでできるという報告がある</td></tr>
+        <tr><th scope="row">外出先から</th><td data-label="Orca">iOSアプリの説明は「PCと同じWi-Fiでだけ」。外からの中継は既定で切ってある</td><td data-label="T3 Code">T3 Connectかtailscaleで外からもつながる。ルーターの設定は要らない</td></tr>
+        <tr><th scope="row">スマホからフォルダを足す</th><td data-label="Orca">最近のPRで追加。リリース済みかは未確認</td><td data-label="T3 Code">見つからなかった（PCかWebから足す）</td></tr>
+        <tr><th scope="row">独自の機能</th><td data-label="Orca">Slack・Linear・GitHubのボット</td><td data-label="T3 Code">予定を決めて走らせるタスク</td></tr>
+      </tbody>
+    </table>
+    <p class="rise" style="--i:2">gitでないフォルダでは、どちらもworktreeや差分の機能は使えない。メモのフォルダなら、そもそも要らない。</p>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="pick-h">
+  <h2 id="pick-h" class="rise">自分に合うほう</h2>
+  <p class="rise" style="--i:1">フォルダごとに仕事をメモしていて、スマホで進めたい。この使い方なら<strong>T3 Code</strong>。</p>
+  <div class="odd-list">
+    <article class="odd rise" style="--i:1">
+      <h3>フォルダをそのまま使える</h3>
+      <p>gitでないフォルダも、そのままプロジェクトにできる。Orcaはgitのworktreeが中心で、フォルダのままだと使える機能が限られる。</p>
+    </article>
+    <article class="odd rise" style="--i:2">
+      <h3>スマホで進められる</h3>
+      <p>スマホから作業を始めて、ファイルや差分まで見られる。Orcaのスマホアプリは、エージェントからの通知に返事をするのが中心。</p>
+    </article>
+    <article class="odd rise" style="--i:3">
+      <h3>外出先でも使える</h3>
+      <p>T3 Connectで家の外からつながる。Orcaは、少なくともiOSアプリの説明では家のWi-Fiの中だけ。通勤中に進めるなら、ここが決め手になる。</p>
+    </article>
+    <article class="odd rise" style="--i:4">
+      <h3>Orcaが向く人</h3>
+      <p>gitのリポジトリで、エージェントを何本も並べて動かしたい人。SlackやGitHubのボットで仕事を回したい人。PCの前にいる時間が長いなら、こちらも十分あり。</p>
+    </article>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-inner faq-solo">
+    <div class="faq-left">
+      <h2 id="faq-h" class="rise">気になる点</h2>
+      <dl class="faq-facts rise" style="--i:1">
+        <div><dt>調べた日</dt><dd>2026年12月20日</dd></div>
+        <div><dt>一次情報</dt><dd>T3 CodeとOrcaの公式ドキュメント・GitHub（検索結果の要約）、App Storeの説明</dd></div>
+        <div><dt>自分で試したか</dt><dd>まだ。どちらも実機では試していない</dd></div>
+      </dl>
+      <div class="qa">
+        <details class="rise">
+          <summary>PCは点けっぱなし？</summary>
+          <p>どちらも作業は家のPCで動き、スマホはリモコン役。PCがスリープしたり電源が切れたりすると、スマホからは何もできない。スリープしない設定にしておく。</p>
+        </details>
+        <details class="rise">
+          <summary>外からつながるのは安全？</summary>
+          <p>外からPCのファイルを操作できる、ということでもある。T3 Connectのアカウントは二段階認証などでしっかり守る。気になるならtailscaleで自分の端末だけに絞る。</p>
+        </details>
+        <details class="rise">
+          <summary>スマホアプリはすぐ使える？</summary>
+          <p>T3 Codeのスマホアプリは、2026年7月の時点では招待制のテスト中だった。いまどうなっているかは、ストアで確かめる。OrcaはiOSがApp Store、AndroidはGitHubで配っているAPK。</p>
+        </details>
+        <details class="rise">
+          <summary>新しいフォルダを足すときは？</summary>
+          <p>T3 Codeでは、スマホからフォルダを足す方法が見つからなかった。新しい仕事のフォルダを作ったら、PCかWeb版から足す。</p>
+        </details>
+      </div>
+      <a class="btn faq-btn" href="https://t3.codes/docs/multi-repo-projects" rel="noopener">T3 Codeの公式ドキュメントを見る</a>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion" class="conclusion wrap" aria-labelledby="conclusion-h">
+  <h2 id="conclusion-h" class="rise">結論</h2>
+  <ul class="conclusion-list">
+    <li class="rise"><strong>どちらも無料・MITで、自分のClaude CodeやCodexを動かすアプリ。</strong>作業は家のPCで動く</li>
+    <li class="rise" style="--i:1"><strong>Orcaはgitのworktreeで並べて動かすIDE。</strong>スマホは通知と返事が中心で、iOSアプリは家のWi-Fiの中だけ</li>
+    <li class="rise" style="--i:2"><strong>T3 Codeはフォルダ単位で、スマホから外出先でも進められる。</strong>gitでないフォルダもそのまま使える</li>
+    <li class="rise" style="--i:3"><strong>フォルダ派・スマホ派の自分にはT3 Code。</strong>ただしフォルダの追加はPCかWebから</li>
+  </ul>
+  <p class="conclusion-close rise">まずT3 Codeを家のPCに入れ、仕事のフォルダを2〜3個足す。スマホアプリをストアで探し、T3 Connectで外からつないで、通勤中に1つ作業を進めてみる。</p>
+</section>
+
+</main>
+
+<footer class="back">
+  <div class="back-card">
+    <div class="back-msg">
+      <h2>調べたところ</h2>
+      <ul class="sources">
+        <li><a href="https://t3.codes/docs/multi-repo-projects" rel="noopener">T3 Code Docs　Projects with several repositories</a></li>
+        <li><a href="https://github.com/pingdotgg/t3code/blob/main/docs/user/thread-sidebar.md" rel="noopener">pingdotgg/t3code　thread-sidebar.md</a></li>
+        <li><a href="https://github.com/pingdotgg/t3code/pull/33594" rel="noopener">pingdotgg/t3code　PR #33594（gitでないフォルダの予定タスク）</a></li>
+        <li><a href="https://www.paralect.com/stack/t3-code" rel="noopener">Paralect　T3 Code: what it is, setup and alternatives</a></li>
+        <li><a href="https://agentspulse.github.io/tutorials/t3-code/" rel="noopener">AgentsPulse　T3 Code Explained</a></li>
+        <li><a href="https://continuumcode.ai/guides/t3-code-review/" rel="noopener">continuumcode　T3 Code review 2026</a></li>
+        <li><a href="https://botmonster.com/coding/t3-code-control-coding-agents-from-your-phone/" rel="noopener">botmonster　T3 Code drives Claude Code and Codex from your phone</a></li>
+        <li><a href="https://flaviocopes.com/t3-code/" rel="noopener">Flavio Copes　A deep dive into T3 Code</a></li>
+        <li><a href="https://tilnote.io/pages/6aeb30f43d5ca1220119a4ee" rel="noopener">tilnote　T3 Codeを1画面とスマホで扱う（韓国語）</a></li>
+        <li><a href="https://orca.dev/" rel="noopener">Orca　orca.dev</a></li>
+        <li><a href="https://github.com/stablyai/orca/blob/main/README.md" rel="noopener">stablyai/orca　README</a></li>
+        <li><a href="https://orca.dev/docs/mobile" rel="noopener">Orca Docs　Mobile companion</a></li>
+        <li><a href="https://apps.apple.com/us/app/orca-ide/id6766130217" rel="noopener">App Store　Orca IDE</a></li>
+        <li><a href="https://github.com/stablyai/orca/issues/38112" rel="noopener">stablyai/orca　issue #38112（スマホからフォルダのワークスペース）</a></li>
+        <li><a href="https://github.com/stablyai/orca/pull/51814" rel="noopener">stablyai/orca　PR #51814（スマホからプロジェクトを追加）</a></li>
+        <li><a href="https://explainx.ai/blog/orca-stablyai-open-source-agent-orchestrator-worktrees-mobile-guide-2026" rel="noopener">explainx　Orca Agent Orchestrator</a></li>
+        <li><a href="https://blog.openreplay.com/orca-ai-coding-ide/" rel="noopener">OpenReplay　What Is Orca?</a></li>
+      </ul>
+    </div>
+    <div class="back-addr">
+      <p class="back-sign">気になったこと</p>
+      <ul class="back-links">
+        <li><a href="../../">記録の一覧へ</a></li>
+        <li><a href="../../?tag=開発ツール">開発ツールの記録</a></li>
+        <li><a href="../orca-bots/">Orcaのボット機能は何に使えるか</a></li>
+      </ul>
+    </div>
+    <p class="imprint">画像：比較の図は自分で作ったもの。情報は2026年12月20日時点。出典の多くは個人のブログやGitHubのissue・PRで、公式ドキュメントとApp Storeの説明は検索結果の要約で確認した。どちらのアプリも実機では試していない。</p>
+  </div>
+</footer>
+
+<script src="../../js/rise.js"></script>
+</body>
+</html>

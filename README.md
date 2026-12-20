@@ -20,6 +20,7 @@ site/                     ← 公開するのはこのフォルダだけ
 
 | 日付 | 記事 | タグ |
 | --- | --- | --- |
+| 2026-12-20 | [OrcaとT3 Code、フォルダ単位でスマホから進めるならどっちか](site/posts/orca-vs-t3code/index.html) | AI, 開発ツール |
 | 2026-11-30 | [FlaskのBlueprintとは何か](site/posts/flask-blueprint/index.html) | プログラミング, 設計 |
 | 2026-11-30 | [ミックスインとは何か](site/posts/mixin/index.html) | プログラミング, 設計 |
 | 2026-11-26 | [4.2インチ電子ペーパーで日めくりカレンダーを作る](site/posts/epaper-calendar/index.html) | 電子工作, スマートホーム |
