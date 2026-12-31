@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modbusとは何か ｜ 気になったこと</title>
+<meta name="description" content="WISE-4050を触っていて出てきたModbus。1979年からの歴史、今に残る癖の理由、Pythonでの読み書き、電子工作で作ったら面白そうな案8つをまとめた記録。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<link rel="stylesheet" href="post.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-photo" src="../../img/modbus/map.jpg" width="1440" height="900" alt="PCやESP32がクライアントとして質問や命令を送り、WISE-4050がサーバーとして答える模式図。入力は00001から、出力は00017から">
+  <div class="hero-card">
+    <div class="hero-top">
+      <a class="hero-home" href="../../">気になったこと</a>
+      <ul class="tags" aria-label="タグ">
+        <li><a class="tag" href="../../?tag=電子工作">電子工作</a></li>
+        <li><a class="tag" href="../../?tag=スマートホーム">スマートホーム</a></li>
+      </ul>
+    </div>
+    <h1>Modbusとは何か</h1>
+    <p class="hero-lead">アドバンテックの無線I/OモジュールWISE-4050を触っていたら、設定にModbusが出てきた。1979年生まれの規格がなぜまだ現役なのか。歴史からたどって、電子工作で遊ぶ案まで出した。</p>
+    <dl class="hero-facts">
+      <div><dt>ひとことで</dt><dd>番号で読み書きする約束</dd></div>
+      <div><dt>生まれ</dt><dd>1979年</dd></div>
+      <div><dt>TCPのポート</dt><dd>502</dd></div>
+    </dl>
+    <div class="hero-foot">
+      <a class="btn" href="#ideas-h">工作の案を見る</a>
+      <a href="#conclusion">結論だけ読む</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="learn wrap" aria-labelledby="learn-h">
+  <h2 id="learn-h" class="rise">この記事でわかること</h2>
+  <div class="learn-body">
+    <ul class="learn-list">
+      <li class="rise" style="--i:1"><a href="#history-h">歴史</a><span>工場の制御盤からWi-Fiまで</span></li>
+      <li class="rise" style="--i:2"><a href="#lesson-h">今に残る癖</a><span>変な用語や制限の理由</span></li>
+      <li class="rise" style="--i:3"><a href="#wise-h">WISE-4050で読み書き</a><span>アドレスとPythonのコード</span></li>
+      <li class="rise" style="--i:4"><a href="#ideas-h">工作の案</a><span>作ったら面白そうなもの8つ</span></li>
+    </ul>
+    <p class="learn-short rise" style="--i:3"><strong>先に結論。</strong>Modbusは<strong>「何番の値を読ませて」「何番をONにして」とだけ言える、とても単純な通信の約束</strong>。単純で公開されていたから、45年以上たっても残った。代わりに認証も暗号もない。電子工作なら、まず<strong>ESP32でWISE-4050もどき</strong>を作るのが、安くて仕組みもよくわかる。</p>
+  </div>
+</section>
+
+<section class="intro wrap" aria-labelledby="history-h">
+  <div class="intro-text">
+    <h2 id="history-h" class="rise">歴史：リレーの置き換えから始まった</h2>
+    <p class="rise" style="--i:1">昔の工場の機械は、大量のリレー（電磁石で動くスイッチ）を配線して動かしていた。それをプログラムで置き換えたのがPLC（工場用の制御コンピューター）で、Modbusはその<strong>PLCと外のコンピューターが話すため</strong>に生まれた。</p>
+    <ul class="intro-points rise" style="--i:2">
+      <li><strong>1968〜69年</strong>：Dick MorleyたちがPLCの元祖「Modicon 084」を作る。084はBedford Associatesの84番目の案件だから。社名のModiconはModular Digital Controlの略</li>
+      <li><strong>1979年</strong>：ModiconがModbusを発表。はじめはシリアル通信（RS-232やRS-485の線）用</li>
+      <li><strong>1997〜99年</strong>：Modiconを傘下に収めたSchneider ElectricのAndy Swalesが、TCP/IPに載せたModbus/TCPの仕様を書く。97年に草案、99年3月に1.0版。<strong>WISE-4050が話すのはこれ</strong></li>
+      <li><strong>2004年4月</strong>：Schneiderが権利をModbus Organizationに移し、1社のものではなくなる</li>
+      <li><strong>2018年</strong>：TLSと証明書を使うModbus Securityが発表される（ポート802）</li>
+      <li><strong>2024年1月</strong>：ウクライナのリビウで、Modbus/TCPで制御機器に命令を送るマルウェア「FrostyGoop」により、600棟以上の集合住宅の暖房が約2日止まる</li>
+    </ul>
+  </div>
+  <figure class="intro-plates">
+    <div class="plate rise" style="--i:2">
+      <img src="../../img/modbus/map.jpg" width="1440" height="900" alt="クライアントが質問や命令を送り、WISE-4050が答える模式図" loading="lazy" decoding="async">
+      <figcaption>聞く側と答える側の関係（自分で描いた模式図）</figcaption>
+    </div>
+  </figure>
+</section>
+
+<section class="changes" aria-labelledby="lesson-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="lesson-h" class="rise">今に残る癖：歴史を知ると腑に落ちる</h2>
+      <p class="rise" style="--i:1">Modbusの変なところは、だいたい生まれた時代で説明がつく。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">Modbusの癖と理由、使うときの注意</caption>
+      <thead><tr><th scope="col">癖</th><th scope="col">なぜか</th><th scope="col">使うときは</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ON/OFFが「コイル」</th><td data-label="なぜか">リレーの電磁石（コイル）の名残</td><td data-label="使うときは">コイル＝読み書きできる1ビット、と読み替える</td></tr>
+        <tr><th scope="row">値は16ビット単位</th><td data-label="なぜか">当時のPLCの「レジスタ」に合わせた形</td><td data-label="使うときは">32ビット値は2つに分かれる。並び順は機器しだいなので説明書を見る</td></tr>
+        <tr><th scope="row">向こうから来ない</th><td data-label="なぜか">1本の線を共有するので、聞かれた機器だけが答える</td><td data-label="使うときは">定期的に聞きに行く。一瞬の変化はラッチやカウンタで拾う</td></tr>
+        <tr><th scope="row">一度に253バイト</th><td data-label="なぜか">RS-485の電文が最大256バイトだった。TCPでもそのまま</td><td data-label="使うときは">たくさん読むなら分ける</td></tr>
+        <tr><th scope="row">番号が1ずれる</th><td data-label="なぜか">表は1から、通信の中身は0から数える</td><td data-label="使うときは">00017はプログラムでは16</td></tr>
+        <tr><th scope="row">認証がない</th><td data-label="なぜか">閉じた工場の線で使う前提だった</td><td data-label="使うときは">つながる人は誰でも動かせる。ネットに公開しない</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="wise-h">
+  <h2 id="wise-h" class="rise">WISE-4050で読み書きする</h2>
+  <p class="rise" style="--i:1">WISE-4050は、デジタル入力（DI）4つと出力（DO）4つを2.4GHzのWi-Fiで読み書きする箱。ModbusのほかにRESTやMQTTも話せる。マニュアルの表では、入力も出力もコイルの番号に並んでいる。</p>
+  <div class="table-scroll rise">
+    <table class="pro-table">
+      <caption class="visually-hidden">WISE-4050のModbusアドレス</caption>
+      <thead><tr><th scope="col">もの</th><th scope="col">表の番号</th><th scope="col">プログラムでの番号</th><th scope="col">できること</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">DI 0〜3</th><td data-label="表の番号">00001〜00004</td><td data-label="プログラムでの番号">0〜3</td><td data-label="できること">読むだけ</td></tr>
+        <tr><th scope="row">DO 0〜3</th><td data-label="表の番号">00017〜00020</td><td data-label="プログラムでの番号">16〜19</td><td data-label="できること">読み書き</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pro-note rise">番号は設定画面で変えられる。有線のWISE-4050/LANは表が別で、DOの割り当ても違うので、手元の機種の表で確かめる。</p>
+
+  <h3 class="ex-h rise">入力を読んで、出力を1秒だけONにする</h3>
+  <p class="rise"><code>pip install pymodbus</code>で入る3.17.0で確認。<strong>実行するとDO 0が本当に動く</strong>ので、つないであるものを先に見る。</p>
+  <figure class="code rise">
+<pre><code>import sys, time
+from pymodbus.client import ModbusTcpClient
+
+HOST, PORT = sys.argv[1], int(sys.argv[2])   # 実機なら 502
+DI0, DO0 = 0, 16                             # 表の 00001 と 00017 から1を引く
+
+with ModbusTcpClient(HOST, port=PORT) as c:
+    di = c.read_coils(DI0, count=4)
+    if di.isError():
+        raise SystemExit(di)
+    print("DI:", di.bits[:4])
+
+    c.write_coil(DO0, True)                  # DO0 を ON
+    print("DO:", c.read_coils(DO0, count=4).bits[:4])
+    time.sleep(1)
+    c.write_coil(DO0, False)                 # OFF に戻す
+    print("DO:", c.read_coils(DO0, count=4).bits[:4])</code></pre>
+    <figcaption>実行は <code>python client.py 192.168.x.x 502</code>。DIも <code>read_coils</code> で読むのがこの機種の表どおりの形</figcaption>
+  </figure>
+
+  <h3 class="ex-h rise">流れているもの</h3>
+  <p class="rise">同じ番号で返事をする模擬サーバーを書いて、通信の中身を取った。命令はたった12バイト。</p>
+  <figure class="code rise">
+<pre><code>DOを読む         → 00 03 00 00 00 06 01 | 01 00 10 00 04
+                 ← 00 03 00 00 00 04 01 | 01 01 01
+
+DO 0をONにする    → 00 02 00 00 00 06 01 | 05 00 10 ff 00
+                 ← 00 02 00 00 00 06 01 | 05 00 10 ff 00（同じものが返れば成功）
+
+右側の読み方：05 ＝1つ書く、00 10 ＝16番、ff 00 ＝ON</code></pre>
+    <figcaption>左側の7バイトは、TCP版でついた通し番号や長さ。右側がシリアル時代から続く中身。模擬サーバーでの結果で、実機では試していない</figcaption>
+  </figure>
+</section>
+
+<section class="verdict wrap" aria-labelledby="ideas-h">
+  <h2 id="ideas-h" class="rise">工作の案：作ったら面白そうなもの</h2>
+  <p class="rise" style="--i:1">WISE-4050の得意分野は<strong>24Vの工業用部品をそのまま動かせること</strong>と<strong>速い入力を数えてくれること</strong>。温度のような値や自由な見た目は、ESP32をModbusサーバーにして足す。どれも案で、まだ作っていない。</p>
+  <div class="odd-list">
+    <article class="odd rise" style="--i:1">
+      <h3>1. WISE-4050もどきを作る</h3>
+      <p>ESP32にボタン4つとLED4つをつけ、<strong>WISE-4050と同じアドレスで返事をするModbusサーバー</strong>にする。上のコードのIPアドレスを替えるだけで動けば成功。壊しても惜しくない練習台にもなる。</p>
+      <p class="parts">使うもの：ESP32、ボタン、LED、抵抗、Modbusライブラリ（modbus-esp8266 か eModbus）</p>
+    </article>
+    <article class="odd rise" style="--i:2">
+      <h3>2. 会議中ランプ</h3>
+      <p>カレンダーが「会議中」なら、工場で見る<strong>積層信号灯</strong>を赤に。24Vの灯とオープンコレクタ出力は相性がよく、WISE-4050らしさが一番出る。</p>
+      <p class="parts">使うもの：WISE-4050、24V電源、24VのLED信号灯（NPN／シンク出力で動くもの）</p>
+    </article>
+    <article class="odd rise" style="--i:3">
+      <h3>3. 子どもと作る宝箱</h3>
+      <p>4つの大きなボタンを正しい順に押すと、電磁ロックが開く。早押しの取りこぼしは入力の<strong>ラッチ</strong>で防ぐ。順番はPC側のプログラムなので、毎日変えられる。</p>
+      <p class="parts">使うもの：WISE-4050、アーケードボタン4つ、12Vか24Vの電磁ロック、ダイオード</p>
+    </article>
+    <article class="odd rise" style="--i:1">
+      <h3>4. 回るもの何でもカウンター</h3>
+      <p>磁石とリードスイッチで、ハムスターの回し車や自転車の車輪の回転を数える。WISE-4050の<strong>カウンタ入力</strong>が数え続けるので、PCはたまに読めばいい。「昨夜は何km走ったか」が出せる。</p>
+      <p class="parts">使うもの：WISE-4050、磁石、リードスイッチ（接点の跳ね返り対策にフィルタ設定も）</p>
+    </article>
+    <article class="odd rise" style="--i:2">
+      <h3>5. 窓と玄関の開閉盤</h3>
+      <p>窓3つと玄関にリードスイッチをつけ、出かける前に1か所で確認。Home Assistantは標準でModbusにつながるので、通知まで伸ばせる。</p>
+      <p class="parts">使うもの：WISE-4050、リードスイッチ4つ、Home Assistant</p>
+    </article>
+    <article class="odd rise" style="--i:3">
+      <h3>6. 針で見せるサーバー監視</h3>
+      <p>CPU使用率や気温を、<strong>アナログの針</strong>で出す。ESP32の保持レジスタに0〜1000を書くと針が振れる、という作りにすれば「レジスタ」が体でわかる。</p>
+      <p class="parts">使うもの：ESP32、小型の電圧計（3V前後）、抵抗</p>
+    </article>
+    <article class="odd rise" style="--i:1">
+      <h3>7. 1979年ごっこ</h3>
+      <p>TCPの前の姿、<strong>シリアル版のModbus RTU</strong>をRS-485の2本線でつなぐ。同じ読み書きが、アドレスとCRCのついた短い電文になるのを波形で見る。昔の設計の理由が一番わかる遊び。</p>
+      <p class="parts">使うもの：ESP32 2台、3.3VのRS-485変換基板2枚、ロジックアナライザ</p>
+    </article>
+    <article class="odd rise" style="--i:2">
+      <h3>8. 電子ペーパーの操業日報</h3>
+      <p>1〜5の状態を集めて、電子ペーパーに「本日の稼働：窓 閉、回し車 3,204回転」と工場風に出す。前に調べたCoreInkや4.2インチの使い道にもなる。</p>
+      <p class="parts">使うもの：M5Stack CoreInkなど、上のどれか</p>
+    </article>
+  </div>
+  <div class="verdict-cols">
+    <div class="verdict-col rise" style="--i:1">
+      <h3>つなぐ前に</h3>
+      <ul>
+        <li>電源は<strong>10〜30V</strong>。USBの5Vでは動かない</li>
+        <li>電圧をかける入力は<strong>10V以上でON、3V以下でOFF</strong>。ESP32の3.3Vは直接つないでも届かない。スイッチだけなら無電圧接点でつなぐ</li>
+        <li>出力は電流を<strong>吸い込む側（シンク）</strong>で30Vまで。上限電流は資料により400mAと500mAがあるので、低いほうに余裕を見る</li>
+        <li>リレーや電磁ロックには<strong>逆起電力よけのダイオード</strong>を入れる</li>
+      </ul>
+    </div>
+    <div class="verdict-col rise" style="--i:2">
+      <h3>やらないこと</h3>
+      <ul>
+        <li><strong>家庭用100Vを自分で配線する</strong>。電灯や家電は市販のスマートプラグに任せる</li>
+        <li><strong>ルーターで502番を外に開ける</strong>。外から見たいならVPN越しに</li>
+        <li><strong>人の安全に関わるもの</strong>（暖房、玄関の施錠、非常停止）をWi-FiとModbusだけに頼る</li>
+        <li><strong>職場の実機で試し書き</strong>。読むのは無害でも、書くと本物が動く</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-inner faq-solo">
+    <div class="faq-left">
+      <h2 id="faq-h" class="rise">気になる点</h2>
+      <dl class="faq-facts rise" style="--i:1">
+        <div><dt>調べた日</dt><dd>2026年12月31日</dd></div>
+        <div><dt>調べ方</dt><dd>検索結果に出た要約と抜粋で確認。原文のページは開けていない</dd></div>
+        <div><dt>検証</dt><dd>コードは模擬サーバーで動作を確認。WISE-4050の実機と工作の案は未確認</dd></div>
+      </dl>
+      <div class="qa">
+        <details class="rise">
+          <summary>WISE-4050は日本で電波を出していい？</summary>
+          <p>手元の機体で要確認。日本語の製品ページの認証欄には、日本の無線の認証（TELEC）が見当たらなかった。後継にあたるWISE-4250のページには載っている。取得していないとは言い切れないので、本体ラベルの技適マークか、総務省の検索で確かめる。見つからなければ、有線のWISE-4050/LANにする手がある。</p>
+        </details>
+        <details class="rise">
+          <summary>MQTTやRESTがあるのに、Modbusを使う理由は？</summary>
+          <p>相手を選ばないから。PLC、電力計、太陽光のパワコン、空調など、工業寄りの機器はModbusだけは話せることが多い。変化があったときに知らせてほしいならMQTT、ブラウザやスクリプトから気軽に触るならRESTのほうが楽。</p>
+        </details>
+        <details class="rise">
+          <summary>RTUとTCPは何が違う？</summary>
+          <p>運ぶ線が違うだけで、中身は同じ。RTUはシリアル線を流れ、機器の番号とCRC（誤り検出）がつく。TCPはネットワークを流れ、代わりに7バイトの見出しがつく。間をつなぐ変換器も売られている。</p>
+        </details>
+        <details class="rise">
+          <summary>マスター／スレーブと書いてある資料もある</summary>
+          <p>古い呼び方で、今の公式の用語はクライアント／サーバー。聞く側（PC）がクライアント、答える側（WISE-4050）がサーバー。小さい機器のほうがサーバーになる。</p>
+        </details>
+      </div>
+      <a class="btn faq-btn" href="https://www.modbus.org/faq" rel="noopener">Modbus OrganizationのFAQを見る</a>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion" class="conclusion wrap" aria-labelledby="conclusion-h">
+  <h2 id="conclusion-h" class="rise">結論</h2>
+  <ul class="conclusion-list">
+    <li class="rise"><strong>Modbusは、番号で読み書きするだけの約束。</strong>1979年にPLCのために生まれ、線がTCPに変わっても中身は同じ</li>
+    <li class="rise" style="--i:1"><strong>残ったのは、単純で公開されていたから。</strong>12バイト組み立てれば出力が動く。自作の機器でもすぐ仲間に入れる</li>
+    <li class="rise" style="--i:2"><strong>弱点も同じ単純さから。</strong>認証がないので、家の中の閉じたネットワークだけで使う</li>
+    <li class="rise" style="--i:3"><strong>WISE-4050は24V部品とカウンタ、ESP32はそれ以外。</strong>Modbusで話せば、同じプログラムから両方使える</li>
+  </ul>
+  <p class="conclusion-close rise">作るなら、1の「WISE-4050もどき」で仕組みをつかみ、次に3の宝箱。子どもと遊べて、入力・出力・ラッチが全部出てくる。</p>
+</section>
+
+</main>
+
+<footer class="back">
+  <div class="back-card">
+    <div class="back-msg">
+      <h2>調べたところ</h2>
+      <ul class="sources">
+        <li><a href="https://www.modbus.org/faq" rel="noopener">Modbus Organization　FAQ</a></li>
+        <li><a href="https://plcdev.com/schneider_electric_modicon_history" rel="noopener">plcdev　Schneider Electric Modicon History</a></li>
+        <li><a href="https://www.allaboutcircuits.com/news/historical-engineers-richard-morley-programmable-logic-controller-plc/" rel="noopener">All About Circuits　Richard Morley and the PLC</a></li>
+        <li><a href="https://irtfweb2.ifa.hawaii.edu/~smokey/software/about/sixnet/modbus/Modbus_TCP_Standard.doc" rel="noopener">Open Modbus/TCP Specification（1999年、写し）</a></li>
+        <li><a href="https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/the-modbus-protocol-in-depth.html" rel="noopener">NI　The Modbus Protocol In-Depth</a></li>
+        <li><a href="https://www.modbus.org/docs/Modbus-SecurityPR-10-2018.pdf" rel="noopener">Modbus Organization　Modbus Securityの発表（2018年）</a></li>
+        <li><a href="https://techcrunch.com/2024/07/23/hackers-shut-down-heating-in-ukrainian-city-with-malware-researchers-say/" rel="noopener">TechCrunch　FrostyGoopによる暖房停止</a></li>
+        <li><a href="https://advdownload.advantech.com.cn/productfile/Downloadfile1/1-346OZ20/WISE-4000_User_Manual_Ed.6.pdf" rel="noopener">Advantech　WISE-4000 User Manual Ed.6</a></li>
+        <li><a href="https://www.advantech.com/ja-jp/products/229f9f5b-d073-4cc2-ac54-d90147e04c12/wise-4050/mod_645b1bf7-82b2-4d6b-a381-b5848c29d0ab" rel="noopener">アドバンテック　WISE-4050 製品ページ</a></li>
+        <li><a href="https://www.home-assistant.io/integrations/modbus/" rel="noopener">Home Assistant　Modbus</a></li>
+        <li><a href="https://github.com/eModbus/eModbus" rel="noopener">eModbus（ESP32用ライブラリ）</a></li>
+      </ul>
+    </div>
+    <div class="back-addr">
+      <p class="back-sign">気になったこと</p>
+      <ul class="back-links">
+        <li><a href="../../">記録の一覧へ</a></li>
+        <li><a href="../../?tag=電子工作">電子工作の記録</a></li>
+        <li><a href="../breadboard/">ブレッドボードとは何か</a></li>
+        <li><a href="../coreink/">CoreInkで予定と天気を出す</a></li>
+      </ul>
+    </div>
+    <p class="imprint">画像：模式図は自分で作ったもの。情報は2026年12月31日時点。仕様は版や型番で変わるので、配線の前に手元の機種のマニュアルを確認する。</p>
+  </div>
+</footer>
+
+<script src="../../js/rise.js"></script>
+</body>
+</html>
