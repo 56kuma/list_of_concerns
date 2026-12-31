@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI・DO・DCOM・DGND・Vsの関係 ｜ 気になったこと</title>
+<meta name="description" content="WISE-4050の端子DI・DO・DCOM・DGND・Vsを3つの組で整理した記録。共通端子が生まれた歴史、ドライ接点とウェット接点、出力から電圧が出ない理由を配線図つきで。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<link rel="stylesheet" href="post.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-photo" src="../../img/di-do-com/pairs.jpg" width="1440" height="900" alt="端子の3つの組。電源は+Vsと−Vs、入力はDIとDCOM、出力はDOとDGND">
+  <div class="hero-card">
+    <div class="hero-top">
+      <a class="hero-home" href="../../">気になったこと</a>
+      <ul class="tags" aria-label="タグ">
+        <li><a class="tag" href="../../?tag=電子工作">電子工作</a></li>
+        <li><a class="tag" href="../../?tag=スマートホーム">スマートホーム</a></li>
+      </ul>
+    </div>
+    <h1>DI・DO・DCOM・DGND・Vsの関係</h1>
+    <p class="hero-lead">WISE-4050の端子に線をつなごうとして、手が止まった。どれとどれが相手なのか、なぜ「共通」の端子が2種類あるのか。リレーの時代からたどって整理した。</p>
+    <dl class="hero-facts">
+      <div><dt>電源</dt><dd>+Vs と −Vs</dd></div>
+      <div><dt>入力</dt><dd>DI と DCOM</dd></div>
+      <div><dt>出力</dt><dd>DO と DGND</dd></div>
+    </dl>
+    <div class="hero-foot">
+      <a class="btn" href="#in-h">配線図を見る</a>
+      <a href="#conclusion">結論だけ読む</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="learn wrap" aria-labelledby="learn-h">
+  <h2 id="learn-h" class="rise">この記事でわかること</h2>
+  <div class="learn-body">
+    <ul class="learn-list">
+      <li class="rise" style="--i:1"><a href="#history-h">歴史</a><span>共通端子が生まれた理由</span></li>
+      <li class="rise" style="--i:2"><a href="#pairs-h">3つの組</a><span>端子の役割と相手</span></li>
+      <li class="rise" style="--i:3"><a href="#in-h">入力の配線</a><span>ドライ接点とウェット接点</span></li>
+      <li class="rise" style="--i:4"><a href="#out-h">出力の配線</a><span>DOから電圧が出ない理由</span></li>
+    </ul>
+    <p class="learn-short rise" style="--i:3"><strong>先に結論。</strong>5つの端子は<strong>役割の違う3組</strong>。電源は+Vsと−Vs、入力はDIとDCOM、出力はDOとDGND。電気は出て、戻って、1周しないと流れないので、<strong>どの端子にも帰り道になる相手がいる</strong>。DCOMとDGNDは、入力4本と出力4本がそれぞれ共同で使う帰り道。</p>
+  </div>
+</section>
+
+<section class="intro wrap" aria-labelledby="history-h">
+  <div class="intro-text">
+    <h2 id="history-h" class="rise">歴史：帰り道をまとめ、切り離した</h2>
+    <p class="rise" style="--i:1">端子の名前は、工場の配線が変わってきた順にたどるとわかりやすい。</p>
+    <ul class="intro-points rise" style="--i:2">
+      <li><strong>リレーの時代</strong>：スイッチ（接点）とランプを、1つの電源で輪になるようにつないだ。<strong>接点は回路を開け閉めするだけで、電気は出さない</strong></li>
+      <li><strong>線を減らす</strong>：スイッチごとに往復2本を引くと線だらけになる。片側を1本にまとめたのが<strong>COM（コモン、共通）</strong></li>
+      <li><strong>PLCの時代（1960年代の終わりから）</strong>：リレーの制御盤をコンピューターに置き換える。工場のノイズで壊れないように、光で信号だけを渡す<strong>フォトカプラ</strong>などで外と切り離すようになった。電気がつながっていないので、<strong>入力側にも専用の帰り道（DCOM）</strong>が要る</li>
+      <li><strong>出力がトランジスタに</strong>：リレーの接点より小さく、速く、すり減らない。代わりに<strong>電流の向きが決まる</strong>。WISE-4050は吸い込む向き（シンク）なので、帰り道はマイナス側の<strong>DGND</strong>になる</li>
+    </ul>
+  </div>
+  <figure class="intro-plates">
+    <div class="plate rise" style="--i:2">
+      <img src="../../img/di-do-com/pairs.jpg" width="1440" height="900" alt="電源、入力、出力の3つの組" loading="lazy" decoding="async">
+      <figcaption>端子は3つの組で考える（自分で描いた模式図）</figcaption>
+    </div>
+  </figure>
+</section>
+
+<section class="changes" aria-labelledby="pairs-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="pairs-h" class="rise">3つの組：端子の役割と相手</h2>
+      <p class="rise" style="--i:1">頭のDはデジタル。ONかOFFかだけを扱う。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">端子の役割と相手</caption>
+      <thead><tr><th scope="col">端子</th><th scope="col">役割</th><th scope="col">相手</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">+Vs</th><td data-label="役割">本体を動かす電源のプラス。10〜30V</td><td data-label="相手">−Vs</td></tr>
+        <tr><th scope="row">DI 0〜3</th><td data-label="役割">入力。外のスイッチやセンサーの状態を見る</td><td data-label="相手">DCOM</td></tr>
+        <tr><th scope="row">DCOM</th><td data-label="役割">入力4本の共通線。資料では「DI COM」とも書かれる</td><td data-label="相手">DI</td></tr>
+        <tr><th scope="row">DO 0〜3</th><td data-label="役割">出力。ONの間だけDGNDとつながる電子式のスイッチ</td><td data-label="相手">DGND</td></tr>
+        <tr><th scope="row">DGND</th><td data-label="役割">出力4本の共通線。外の電源のマイナスにつなぐ</td><td data-label="相手">DO</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="in-h">
+  <h2 id="in-h" class="rise">入力の配線：DIとDCOM</h2>
+  <p class="rise" style="--i:1">つなぐ相手が<strong>電気を出すかどうか</strong>で2通りに分かれる。赤い矢印は、スイッチが閉じたときの電流の向き。</p>
+  <div class="wires">
+    <figure class="drawing rise">
+      <h4>ドライ接点：電気を出さないもの</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="ドライ接点。DIからスイッチを通ってDCOMへ戻る" font-family="inherit"><rect x="300" y="20" width="164" height="200" rx="16" fill="#eceee6"/><text x="382" y="208" text-anchor="middle" fill="#69756d" font-size="13" font-weight="400">WISE-4050</text><polyline points="300,80 198,80" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="160,80 194,62" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="160" cy="80" r="4" fill="#26372f"/><circle cx="198" cy="80" r="4" fill="#26372f"/><polyline points="160,80 60,80 60,160 300,160" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="300,80 420,80 420,100" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="420,140 420,160 300,160" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><rect x="376" y="100" width="80" height="40" rx="8" fill="#c2562f"/><text x="416" y="125" text-anchor="middle" fill="#fff" font-size="13" font-weight="400">電気の元</text><circle cx="300" cy="80" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="69" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DI0</text><circle cx="300" cy="160" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="149" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DCOM</text><path d="M252,73 L240,80 L252,87 Z" fill="#c2562f"/><path d="M170,153 L182,160 L170,167 Z" fill="#c2562f"/><text x="179" y="48" text-anchor="middle" fill="#26372f" font-size="15" font-weight="400">押しボタン</text></svg>
+      <figcaption>押しボタンやリードスイッチ。電気はWISE側が用意するので、外の電源はいらない。閉じると1、開くと0（矢印は一例）</figcaption>
+    </figure>
+    <figure class="drawing rise">
+      <h4>ウェット接点：電圧を出すもの</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="ウェット接点。外の24V電源からスイッチ、DI、DCOMを通って戻る" font-family="inherit"><rect x="300" y="20" width="164" height="200" rx="16" fill="#eceee6"/><text x="382" y="208" text-anchor="middle" fill="#69756d" font-size="13" font-weight="400">WISE-4050</text><rect x="14" y="70" width="64" height="100" rx="10" fill="#26372f"/><text x="46" y="118.0" text-anchor="middle" fill="#eef2ea" font-size="16" font-weight="700">24V</text><text x="46" y="138.0" text-anchor="middle" fill="#eef2ea" font-size="13" font-weight="400">電源</text><polyline points="78,80 160,80" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="160,80 194,62" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="160" cy="80" r="4" fill="#26372f"/><circle cx="198" cy="80" r="4" fill="#26372f"/><polyline points="198,80 420,80 420,160 78,160" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><text x="86" y="72" text-anchor="start" fill="#c2562f" font-size="15" font-weight="400">＋</text><text x="86" y="152" text-anchor="start" fill="#26372f" font-size="15" font-weight="400">−</text><rect x="376" y="100" width="80" height="40" rx="8" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="416" y="125" text-anchor="middle" fill="#26372f" font-size="13" font-weight="400">見張り役</text><circle cx="300" cy="80" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="69" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DI0</text><circle cx="300" cy="160" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="149" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DCOM</text><path d="M240,73 L252,80 L240,87 Z" fill="#c2562f"/><path d="M200,153 L188,160 L200,167 Z" fill="#c2562f"/><text x="179" y="48" text-anchor="middle" fill="#26372f" font-size="15" font-weight="400">センサーなど</text></svg>
+      <figcaption>電圧を出すセンサーなど。10〜30Vで1、0〜3Vで0。プラスとマイナスが逆でも読める仕様</figcaption>
+    </figure>
+  </div>
+  <p class="pro-note rise">どちらで使うかは<strong>本体のDIPスイッチ</strong>で決める。4つの入力はまとめて同じ設定になり、混ぜられない。配線が合っているのに反応しないときは、まずここを見る。</p>
+</section>
+
+<section class="verdict wrap" aria-labelledby="out-h">
+  <h2 id="out-h" class="rise">出力の配線：DOとDGND</h2>
+  <p class="rise" style="--i:1">一番の勘違いどころ。<strong>DOから電圧は出てこない</strong>。DOとDGNDの間にスイッチが入っていて、ONにすると閉じるだけ。ランプの電気は外の電源から取る。</p>
+  <div class="wires">
+    <figure class="drawing rise">
+      <h4>出力でランプを光らせる</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="出力。24V電源のプラスからランプ、DO0、WISEの中のスイッチ、DGNDを通って戻る" font-family="inherit"><rect x="300" y="20" width="164" height="200" rx="16" fill="#eceee6"/><text x="382" y="208" text-anchor="middle" fill="#69756d" font-size="13" font-weight="400">WISE-4050</text><rect x="14" y="70" width="64" height="100" rx="10" fill="#26372f"/><text x="46" y="118.0" text-anchor="middle" fill="#eef2ea" font-size="16" font-weight="700">24V</text><text x="46" y="138.0" text-anchor="middle" fill="#eef2ea" font-size="13" font-weight="400">電源</text><polyline points="78,80 420,80 420,98" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="420,98 438,132" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="420" cy="98" r="4" fill="#26372f"/><circle cx="420" cy="138" r="4" fill="#26372f"/><polyline points="420,138 420,160 78,160" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="180" cy="80" r="15" fill="#fff" stroke="#26372f" stroke-width="2.5"/><polyline points="170,70 190,90" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="170,90 190,70" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><text x="86" y="72" text-anchor="start" fill="#c2562f" font-size="15" font-weight="400">＋</text><text x="86" y="152" text-anchor="start" fill="#26372f" font-size="15" font-weight="400">−</text><text x="408" y="125" text-anchor="end" fill="#c2562f" font-size="13" font-weight="400">ONで閉じる</text><circle cx="300" cy="80" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="69" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DO0</text><circle cx="300" cy="160" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="149" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DGND</text><path d="M240,73 L252,80 L240,87 Z" fill="#c2562f"/><path d="M200,153 L188,160 L200,167 Z" fill="#c2562f"/><text x="180" y="48" text-anchor="middle" fill="#26372f" font-size="15" font-weight="400">ランプ</text></svg>
+      <figcaption>24Vのプラス → ランプ → DO0 → 中のスイッチ → DGND → 24Vのマイナス、で1周する</figcaption>
+    </figure>
+    <figure class="drawing rise">
+      <h4>電源1台で全部つなぐ</h4>
+      <svg viewBox="0 0 480 410" role="img" aria-label="24V電源1台で本体とランプを動かし、押しボタンはDI0とDCOMの間だけにつなぐ" font-family="inherit"><rect x="300" y="20" width="164" height="370" rx="16" fill="#eceee6"/><text x="382" y="378" text-anchor="middle" fill="#69756d" font-size="13" font-weight="400">WISE-4050</text><rect x="14" y="70" width="64" height="190" rx="10" fill="#26372f"/><text x="46" y="163.0" text-anchor="middle" fill="#eef2ea" font-size="16" font-weight="700">24V</text><text x="46" y="183.0" text-anchor="middle" fill="#eef2ea" font-size="13" font-weight="400">電源</text><polyline points="78,80 300,80" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="130,80 130,140 300,140" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="78,250 160,250 160,190 300,190" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="160,250 300,250" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="130" cy="80" r="5" fill="#26372f"/><circle cx="160" cy="250" r="5" fill="#26372f"/><circle cx="215" cy="140" r="15" fill="#fff" stroke="#26372f" stroke-width="2.5"/><polyline points="205,130 225,150" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="205,150 225,130" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><text x="86" y="72" text-anchor="start" fill="#c2562f" font-size="15" font-weight="400">＋</text><text x="86" y="242" text-anchor="start" fill="#26372f" font-size="15" font-weight="400">−</text><polyline points="300,305 218,305" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><polyline points="180,305 214,287" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="180" cy="305" r="4" fill="#26372f"/><circle cx="218" cy="305" r="4" fill="#26372f"/><polyline points="180,305 130,305 130,350 300,350" fill="none" stroke="#26372f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="300" cy="80" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="69" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">+Vs</text><circle cx="300" cy="140" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="129" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DO0</text><circle cx="300" cy="190" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="179" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DGND</text><circle cx="300" cy="250" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="239" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">−Vs</text><circle cx="300" cy="305" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="294" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DI0</text><circle cx="300" cy="350" r="6" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="313" y="339" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">DCOM</text><text x="120" y="333" text-anchor="end" fill="#c2562f" font-size="13" font-weight="400">24Vには</text><text x="120" y="351" text-anchor="end" fill="#c2562f" font-size="13" font-weight="400">つながない</text></svg>
+      <figcaption>机の上の工作ならこの形。24Vを本体とランプで分け合う。押しボタンはドライ接点の設定で、DI0とDCOMの間だけにつなぐ</figcaption>
+    </figure>
+  </div>
+  <div class="verdict-cols">
+    <div class="verdict-col rise" style="--i:1">
+      <h3>はまりやすいところ</h3>
+      <ul>
+        <li>DO0にテスターを当てても24Vが出ない。<strong>故障ではなく、ランプと電源がないだけ</strong></li>
+        <li>DGNDを24Vのマイナスにつなぎ忘れて、<strong>帰り道がなく光らない</strong></li>
+        <li>DCOMを「必ずマイナス」と思い込む。<strong>DIの相手側</strong>と覚える</li>
+        <li>ドライとウェットの<strong>DIPスイッチ</strong>が配線と合っていない</li>
+      </ul>
+    </div>
+    <div class="verdict-col rise" style="--i:2">
+      <h3>壊さないために</h3>
+      <ul>
+        <li><strong>24VをDOに直接つながない</strong>。ONにした瞬間、ランプなしでマイナスへ流れてショートする</li>
+        <li>リレーや電磁ロックには<strong>ダイオードを並列に</strong>入れる。帯のある側を24Vのプラスへ</li>
+        <li>出力の上限電流は資料により400mAと500mAがある。<strong>余裕を見て使う</strong></li>
+        <li>配線を変えるときは<strong>電源を切る</strong></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-inner faq-solo">
+    <div class="faq-left">
+      <h2 id="faq-h" class="rise">気になる点</h2>
+      <dl class="faq-facts rise" style="--i:1">
+        <div><dt>調べた日</dt><dd>2027年1月1日</dd></div>
+        <div><dt>調べ方</dt><dd>入力の電圧とDIPスイッチは、検索で出たAdvantechの資料の抜粋で確認。マニュアルの配線図は見られていない</dd></div>
+        <div><dt>検証</dt><dd>実機では試していない。DGNDまわりはシンク出力の一般的な構成にもとづく説明</dd></div>
+      </dl>
+      <div class="qa">
+        <details class="rise">
+          <summary>DGNDと−Vsは同じもの？</summary>
+          <p>役割は別。−Vsは本体の電源の帰り道、DGNDは出力の帰り道。本体の中でつながっているかは確認できなかった。電源1台で使うなら、上の図のように外でどちらも24Vのマイナスへつなぐ。</p>
+        </details>
+        <details class="rise">
+          <summary>電源を1台にまとめても絶縁の意味はある？</summary>
+          <p>薄れる。せっかく切り離した内と外を、電源でつないでしまうから。モーターなどノイズの大きいものを動かすなら、本体用と負荷用で電源を分ける。ランプやボタンで遊ぶぶんには1台で困らない。</p>
+        </details>
+        <details class="rise">
+          <summary>シンクとソース、NPNとPNPは何が違う？</summary>
+          <p>電流の向き。シンク（NPN）は負荷のマイナス側を開け閉めして電流を吸い込む。ソース（PNP）はプラス側を開け閉めして電流を送り出す。WISE-4050の出力はシンクなので、積層信号灯などを買うときは「NPN対応」「プラスコモン」と書かれたものを選ぶ。</p>
+        </details>
+        <details class="rise">
+          <summary>最初に何を試す？</summary>
+          <p>ドライ接点の設定で、DI0とDCOMの間に押しボタンをつなぐ。本体の電源以外に外の電源がいらず、間違えにくい。押して値が変わるのを見てから、出力のランプに進む。</p>
+        </details>
+      </div>
+      <a class="btn faq-btn" href="https://advdownload.advantech.com.cn/productfile/Downloadfile1/1-346OZ20/WISE-4000_User_Manual_Ed.6.pdf" rel="noopener">マニュアルを見る（図2.23〜2.25）</a>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion" class="conclusion wrap" aria-labelledby="conclusion-h">
+  <h2 id="conclusion-h" class="rise">結論</h2>
+  <ul class="conclusion-list">
+    <li class="rise"><strong>端子は3組で考える。</strong>電源は+Vsと−Vs、入力はDIとDCOM、出力はDOとDGND</li>
+    <li class="rise" style="--i:1"><strong>共通端子は、みんなの帰り道。</strong>線を減らすためにまとめ、ノイズから守るために内と外を分けた名残</li>
+    <li class="rise" style="--i:2"><strong>DIは相手しだいで2通り。</strong>電気を出さないスイッチはドライ、電圧を出すものはウェット。DIPスイッチも合わせる</li>
+    <li class="rise" style="--i:3"><strong>DOは電圧を出さない。</strong>マイナス側を開け閉めするスイッチなので、電源は外に用意する</li>
+  </ul>
+  <p class="conclusion-close rise">迷ったら「電気はどこから出て、どこへ戻るか」を指でなぞる。1周できなければ動かないし、途中にランプがなければショートする。</p>
+</section>
+
+</main>
+
+<footer class="back">
+  <div class="back-card">
+    <div class="back-msg">
+      <h2>調べたところ</h2>
+      <ul class="sources">
+        <li><a href="https://advdownload.advantech.com.cn/productfile/Downloadfile1/1-346OZ20/WISE-4000_User_Manual_Ed.6.pdf" rel="noopener">Advantech　WISE-4000 User Manual Ed.6（配線は2.7節）</a></li>
+        <li><a href="https://www.advantech.com/en-us/products/229f9f5b-d073-4cc2-ac54-d90147e04c12/wise-4050/mod_645b1bf7-82b2-4d6b-a381-b5848c29d0ab" rel="noopener">Advantech　WISE-4050 製品ページ</a></li>
+        <li><a href="https://advdownload.advantech.com/productfile/PIS/WISE-4050/file/WISE-4050-B_DS(103024)20241030170231.pdf" rel="noopener">Advantech　WISE-4050-B データシート</a></li>
+        <li><a href="https://docs.machinemetrics.com/docs/machine-connectivity/digital-io-connectivity-guide/" rel="noopener">MachineMetrics　Digital I/O</a></li>
+        <li><a href="https://www.allaboutcircuits.com/news/historical-engineers-richard-morley-programmable-logic-controller-plc/" rel="noopener">All About Circuits　Richard Morley and the PLC</a></li>
+      </ul>
+    </div>
+    <div class="back-addr">
+      <p class="back-sign">気になったこと</p>
+      <ul class="back-links">
+        <li><a href="../../">記録の一覧へ</a></li>
+        <li><a href="../../?tag=電子工作">電子工作の記録</a></li>
+        <li><a href="../modbus/">Modbusとは何か</a></li>
+      </ul>
+    </div>
+    <p class="imprint">画像と配線図は自分で作ったもの。配線図は考え方を示す略図で、端子の実際の並びとは違う。通電の前に、手元の機種のマニュアルの配線図と見比べる。情報は2027年1月1日時点。</p>
+  </div>
+</footer>
+
+<script src="../../js/rise.js"></script>
+</body>
+</html>
