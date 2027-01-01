@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE給電とスプリッター ｜ 気になったこと</title>
+<meta name="description" content="LANケーブルで電気を送るPoEと、電気とデータを分けるスプリッターを動く図でまとめた記録。電話からの歴史、混ざらない理由、壊れない理由、WISE-4050へのつなぎ方。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<link rel="stylesheet" href="post.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero">
+  <figure class="hero-anim">
+    <svg viewBox="0 35 720 440" role="img" aria-label="PoEスイッチからLANケーブル1本で電気とデータが流れ、スプリッターで2つに分かれてWISE-4050/LANに入る動く図" font-family="inherit"><path class="sh" d="M150,255 H330"/><path class="pw" d="M150,249 H330"/><path class="da" d="M150,262 H330"/><path class="sh thin" d="M400,235 C450,235 440,175 500,175 H540"/><path class="da" d="M400,235 C450,235 440,175 500,175 H540"/><path class="sh thin" d="M400,275 C450,275 440,335 500,335 H540"/><path class="pw" d="M400,275 C450,275 440,335 500,335 H540"/><rect x="34" y="205" width="130" height="100" rx="14" fill="#26372f" /><g class="eyes"><circle cx="88.0" cy="229" r="4.5" fill="#eef2ea"/><circle cx="110.0" cy="229" r="4.5" fill="#eef2ea"/></g><rect x="46" y="279" width="22" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="52" cy="271" r="3" fill="#8fd19e"/><rect x="72" y="279" width="22" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="78" cy="271" r="3" fill="#8fd19e"/><rect x="99" y="279" width="22" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="105" cy="271" r="3" fill="#8fd19e"/><rect x="126" y="279" width="22" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="132" cy="271" r="3" fill="#8fd19e"/><text x="99.0" y="325" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">PoEスイッチ</text><rect x="320" y="210" width="96" height="92" rx="14" fill="#c2562f" /><g class="eyes"><circle cx="357.0" cy="238" r="4.5" fill="#fff"/><circle cx="379.0" cy="238" r="4.5" fill="#fff"/></g><path d="M340,266 h16 m0,0 l26,-9 m-26,9 l26,9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="368.0" y="322" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">スプリッター</text><g class="bob"><rect x="535" y="145" width="140" height="220" rx="16" fill="#fff" stroke="#26372f" stroke-width="3"/><g class="eyes"><circle cx="594.0" cy="181" r="4.5" fill="#26372f"/><circle cx="616.0" cy="181" r="4.5" fill="#26372f"/></g><path d="M596.0,195 q9,9 18,0" stroke="#26372f" stroke-width="3" fill="none" stroke-linecap="round"/><circle class="blink" cx="581.0" cy="345" r="4.5" fill="#4f9a69"/><circle class="blink b" cx="597.0" cy="345" r="4.5" fill="#4f9a69"/><circle class="blink" cx="613.0" cy="345" r="4.5" fill="#4f9a69"/><circle class="blink b" cx="629.0" cy="345" r="4.5" fill="#4f9a69"/><text x="605.0" y="389" text-anchor="middle" fill="#26372f" font-size="17" font-weight="700">WISE-4050/LAN</text></g><text x="242" y="226" text-anchor="middle" fill="#26372f" font-size="18" font-weight="700">LANケーブル1本</text><text x="242" y="300" text-anchor="middle" fill="#69756d" font-size="15" font-weight="400">電気とデータが同居</text><text x="470" y="150" text-anchor="middle" fill="#3b6a4c" font-size="18" font-weight="700">データ</text><text x="470" y="372" text-anchor="middle" fill="#c2562f" font-size="18" font-weight="700">電気 24V</text></svg>
+  </figure>
+  <div class="hero-card">
+    <div class="hero-top">
+      <a class="hero-home" href="../../">気になったこと</a>
+      <ul class="tags" aria-label="タグ">
+        <li><a class="tag" href="../../?tag=電子工作">電子工作</a></li>
+        <li><a class="tag" href="../../?tag=スマートホーム">スマートホーム</a></li>
+      </ul>
+    </div>
+    <h1>PoE給電とスプリッター</h1>
+    <p class="hero-lead">LANケーブルで電気も送れるらしい。でも、どうやって同じ線に乗るのか、なぜ機器が壊れないのか、スプリッターは何を分けるのか。電話の時代からたどって、動く図でまとめた。</p>
+    <dl class="hero-facts">
+      <div><dt>PoEとは</dt><dd>LAN線で電気も送る</dd></div>
+      <div><dt>規格になった年</dt><dd>2003年</dd></div>
+      <div><dt>スプリッター</dt><dd>電気とデータを分ける箱</dd></div>
+    </dl>
+    <div class="hero-foot">
+      <a class="btn" href="#split-h">スプリッターを見る</a>
+      <a href="#conclusion">結論だけ読む</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="learn wrap" aria-labelledby="learn-h">
+  <h2 id="learn-h" class="rise">この記事でわかること</h2>
+  <div class="learn-body">
+    <ul class="learn-list">
+      <li class="rise" style="--i:1"><a href="#history-h">歴史</a><span>電話線からLANケーブルへ</span></li>
+      <li class="rise" style="--i:2"><a href="#how-h">しくみ</a><span>同じ線に乗る理由、壊れない理由</span></li>
+      <li class="rise" style="--i:3"><a href="#split-h">足す箱と分ける箱</a><span>インジェクターとスプリッター</span></li>
+      <li class="rise" style="--i:4"><a href="#wise-h">WISE-4050につなぐ</a><span>LANケーブル1本で動かす形</span></li>
+    </ul>
+    <p class="learn-short rise" style="--i:3"><strong>先に結論。</strong>PoEは<strong>LANケーブル1本で、データと一緒に電気も送る</strong>しくみ。受け取る側が対応していないと電気は来ない。そこで対応機器のふりをして電気を受け取り、<strong>ふつうのLANと、12Vや24Vの電源に分けてくれるのがスプリッター</strong>。コンセントのない場所に、PoE非対応の機器を置けるようになる。</p>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="history-h">
+  <h2 id="history-h" class="rise">歴史：電話が先にやっていた</h2>
+  <p class="rise" style="--i:1">「通信の線で電気も送る」は、100年以上前からある考え方。昔の電話機は、コンセントにつながなくても鳴った。</p>
+    <ul class="legend">
+      <li><svg viewBox="0 0 60 12" aria-hidden="true"><path class="pw" d="M5,6 H58"/></svg>電気</li>
+      <li><svg viewBox="0 0 60 12" aria-hidden="true"><path class="da" d="M2,6 H58"/></svg>データ</li>
+    </ul>
+  <div class="wires">
+    <figure class="drawing rise ">
+      <h4>1890年代〜：電話線</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="電話局の電池から電話線を通って電気が流れ、コンセントのない電話機が鳴る" font-family="inherit"><path class="sh thin" d="M130,130 C200,80 260,180 350,130"/><path class="pw" d="M130,130 C200,80 260,180 350,130"/><rect x="24" y="70" width="108" height="110" rx="14" fill="#26372f" /><path d="M14,74 L78,34 L142,74 z" fill="#26372f"/><rect x="48" y="100" width="60" height="36" rx="6" fill="#c2562f" /><rect x="68" y="93" width="20" height="8" rx="2" fill="#c2562f" /><text x="78" y="124" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">48V</text><text x="78" y="204" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">電話局の電池</text><g class="ring"><path d="M352,92 q40,-34 80,0 l-4,16 h-18 l-4,-12 q-14,-5 -28,0 l-4,12 h-18 z" fill="#c2562f"/><path d="M370,110 h44 l16,48 h-76 z" fill="#26372f"/><circle cx="392" cy="136" r="13" fill="#eef2ea"/><circle cx="392" cy="136" r="5" fill="#26372f"/></g><text x="392" y="204" text-anchor="middle" fill="#26372f" font-size="14" font-weight="700">電話機（コンセントなし）</text></svg>
+      <figcaption>電話局の大きな電池から、全員の電話機へ電気を送った。停電しても話せる。48Vは、遠くまで届くことと安全の折り合い</figcaption>
+    </figure>
+    <figure class="drawing rise ">
+      <h4>2000年〜：LANケーブル</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="PoEスイッチからLANケーブルで電気とデータが流れ、IP電話が鳴る" font-family="inherit"><path class="sh" d="M150,125 H350"/><path class="pw" d="M150,119 H350"/><path class="da" d="M150,132 H350"/><rect x="40" y="82" width="110" height="84" rx="14" fill="#26372f" /><g class="eyes"><circle cx="84.0" cy="106" r="4.5" fill="#eef2ea"/><circle cx="106.0" cy="106" r="4.5" fill="#eef2ea"/></g><rect x="52" y="140" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="58" cy="132" r="3" fill="#8fd19e"/><rect x="74" y="140" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="80" cy="132" r="3" fill="#8fd19e"/><rect x="95" y="140" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="101" cy="132" r="3" fill="#8fd19e"/><rect x="116" y="140" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="122" cy="132" r="3" fill="#8fd19e"/><text x="95.0" y="186" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">PoEスイッチ</text><g class="ring"><path d="M352,86 q40,-34 80,0 l-4,16 h-18 l-4,-12 q-14,-5 -28,0 l-4,12 h-18 z" fill="#c2562f"/><path d="M370,104 h44 l16,48 h-76 z" fill="#3b6a4c"/><circle cx="392" cy="130" r="13" fill="#eef2ea"/><circle cx="392" cy="130" r="5" fill="#3b6a4c"/></g><text x="392" y="204" text-anchor="middle" fill="#26372f" font-size="14" font-weight="700">IP電話（コンセントなし）</text></svg>
+      <figcaption>電話がIP電話になると、机ごとに電源アダプターが要る。それを避けるため、LANケーブルにも電気を乗せた</figcaption>
+    </figure>
+  </div>
+  <ul class="intro-points rise">
+    <li><strong>1999年ごろ</strong>：PowerDsineが、スイッチと機器の間で電気を足す箱（ミッドスパン）を出す。同じ年にIEEEで規格づくりが始まる</li>
+    <li><strong>2000年</strong>：CiscoがIP電話向けに独自方式のPoEを出荷</li>
+    <li><strong>2003年</strong>：<strong>IEEE 802.3af</strong>として標準になる。メーカーが違ってもつながるようになった</li>
+    <li><strong>2009年</strong>：<strong>802.3at（PoE+）</strong>。首を振るカメラや無線LANの親機に対応</li>
+    <li><strong>2018年</strong>：<strong>802.3bt</strong>。4組の線を全部使い、最大90Wに</li>
+  </ul>
+</section>
+
+<section class="changes" aria-labelledby="watt-h">
+  <div class="wrap changes-inner">
+    <div class="changes-head">
+      <h2 id="watt-h" class="rise">どれだけ送れるか</h2>
+      <p class="rise" style="--i:1">長いケーブルで熱になって減るので、<strong>送る量と届く量は違う</strong>。機器を選ぶときは「届く量」で考える。</p>
+    </div>
+    <table class="diff stack">
+      <caption class="visually-hidden">PoEの規格と電力</caption>
+      <thead><tr><th scope="col">規格</th><th scope="col">送る側</th><th scope="col">向いている相手</th><th scope="col">届く量</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">802.3af（PoE）</th><td data-label="送る側">15.4W</td><td data-label="向いている相手">IP電話、固定カメラ、WISE-4050のような小物</td><td data-label="届く量">12.95W</td></tr>
+        <tr><th scope="row">802.3at（PoE+）</th><td data-label="送る側">30W</td><td data-label="向いている相手">無線LANの親機、動くカメラ</td><td data-label="届く量">25.5W</td></tr>
+        <tr><th scope="row">802.3bt（Type 3）</th><td data-label="送る側">60W</td><td data-label="向いている相手">高性能な親機、小さな画面</td><td data-label="届く量">51W</td></tr>
+        <tr><th scope="row">802.3bt（Type 4）</th><td data-label="送る側">90W</td><td data-label="向いている相手">ディスプレイ、照明</td><td data-label="届く量">71.3W</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="verdict wrap" aria-labelledby="how-h">
+  <h2 id="how-h" class="rise">しくみ：同じ線に乗り、相手を確かめる</h2>
+  <p class="rise" style="--i:1">LANケーブルの中は、2本ずつよった線が4組。疑問は2つあった。</p>
+
+  <h3 class="ex-h rise">1. なぜ電気とデータが混ざらない？</h3>
+  <p class="rise">データは、ペアの<strong>2本の電圧の差</strong>で送られる。電気は、その<strong>2本を同じだけ持ち上げて</strong>送る。エレベーターで2人一緒に上がっても、身長差が変わらないのと同じ。</p>
+    <figure class="drawing rise solo">
+      <h4>床ごと持ち上げても、差は変わらない</h4>
+      <svg viewBox="0 0 480 345" role="img" aria-label="2つのエレベーターの図。左は48Vまで上がり、右は0Vに残る。中の2人の身長差は高さが変わっても同じ" font-family="inherit"><rect x="52" y="36" width="156" height="256" rx="12" fill="#eceee6" /><rect x="272" y="36" width="156" height="256" rx="12" fill="#eceee6" /><path d="M40,134 H440 M40,284 H440" stroke="#69756d" stroke-width="1.5" stroke-dasharray="4 5"/><text x="6" y="139" text-anchor="start" fill="#c2562f" font-size="16" font-weight="700">48V</text><text x="6" y="289" text-anchor="start" fill="#26372f" font-size="16" font-weight="700">0V</text><g class="lift"><g transform="translate(130,128)"><rect x="-62" y="-84" width="124" height="90" rx="10" fill="#fff" stroke="#c2562f" stroke-width="4"/><g class="tall"><circle cx="-26" cy="-58" r="11" fill="#3b6a4c"/><path d="M-38,0 v-30 q0,-13 12,-13 q12,0 12,13 v30 z" fill="#3b6a4c"/></g><g class="tall2"><circle cx="26" cy="-58" r="11" fill="#8fbf9c"/><path d="M14,0 v-30 q0,-13 12,-13 q12,0 12,13 v30 z" fill="#8fbf9c"/></g></g></g><g class=""><g transform="translate(350,278)"><rect x="-62" y="-84" width="124" height="90" rx="10" fill="#fff" stroke="#26372f" stroke-width="4"/><g class="tall"><circle cx="-26" cy="-58" r="11" fill="#3b6a4c"/><path d="M-38,0 v-30 q0,-13 12,-13 q12,0 12,13 v30 z" fill="#3b6a4c"/></g><g class="tall2"><circle cx="26" cy="-58" r="11" fill="#8fbf9c"/><path d="M14,0 v-30 q0,-13 12,-13 q12,0 12,13 v30 z" fill="#8fbf9c"/></g></g></g><text x="130" y="24" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">電気を送るペア</text><text x="350" y="24" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">電気が戻るペア</text><text x="240" y="330" text-anchor="middle" fill="#26372f" font-size="15" font-weight="400">入れ替わる身長差＝データ。床ごと上げても、差は同じ</text></svg>
+      <figcaption>左のペアが行き、右のペアが帰り。この高さの差（約48V）で電気が流れる。使うペアは1・2番と3・6番、または4・5番と7・8番の2通り</figcaption>
+    </figure>
+
+  <h3 class="ex-h rise">2. なぜふつうのPCをつないでも壊れない？</h3>
+  <p class="rise">規格どおりのPoEは、<strong>いきなり48Vを流さない</strong>。まず弱い電圧で相手を探し、「25kΩの抵抗」という目印が見つかったときだけ送る。目印のないPCには、データだけが流れる。</p>
+    <figure class="drawing rise solo">
+      <h4>電気が流れるまでの4つのやりとり</h4>
+      <svg viewBox="0 46 480 254" role="img" aria-label="PoEの給電が始まるまでの4段階のやりとり。探す、量を聞く、送る、見張る" font-family="inherit"><path opacity=".55" class="sh" d="M140,190 H340"/><g class="step s1"><path d="M140,190 H340" stroke="#c2562f" stroke-width="3" stroke-dasharray="3 9" fill="none" opacity=".6"/><g class="ask s1"><rect x="112" y="62" width="124" height="38" rx="19" fill="#26372f" /><text x="174" y="87" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">いますか？</text></g><g class="ans s1"><rect x="232" y="118" width="148" height="38" rx="19" fill="#3b6a4c" /><text x="306" y="143" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">25kΩの目印あり</text></g><circle cx="86" cy="276" r="15" fill="#c2562f"/><text x="86" y="282" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">1</text><text x="112" y="282" text-anchor="start" fill="#26372f" font-size="17" font-weight="700">探す：約3〜10Vの弱い電圧</text></g><g class="step s2"><path d="M140,190 H340" stroke="#c2562f" stroke-width="3" stroke-dasharray="3 9" fill="none" opacity=".6"/><g class="ask s2"><rect x="112" y="62" width="124" height="38" rx="19" fill="#26372f" /><text x="174" y="87" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">何W使う？</text></g><g class="ans s2"><rect x="232" y="118" width="148" height="38" rx="19" fill="#3b6a4c" /><text x="306" y="143" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">このクラスです</text></g><circle cx="86" cy="276" r="15" fill="#c2562f"/><text x="86" y="282" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">2</text><text x="112" y="282" text-anchor="start" fill="#26372f" font-size="17" font-weight="700">量を聞く：約15〜20V</text></g><g class="step s3"><path class="pw" d="M140,190 H340"/><g class="ask s3"><rect x="112" y="62" width="124" height="38" rx="19" fill="#26372f" /><text x="174" y="87" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">では48Vを</text></g><g class="ans s3"><rect x="232" y="118" width="148" height="38" rx="19" fill="#3b6a4c" /><text x="306" y="143" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">起動しました！</text></g><circle cx="86" cy="276" r="15" fill="#c2562f"/><text x="86" y="282" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">3</text><text x="112" y="282" text-anchor="start" fill="#26372f" font-size="17" font-weight="700">送る：44〜57V</text><circle class="glow" cx="410" cy="150" r="52" fill="#f2c46b"/></g><g class="step s4"><path class="pw" d="M140,190 H340"/><g class="ask s4"><rect x="112" y="62" width="124" height="38" rx="19" fill="#26372f" /><text x="174" y="87" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">まだいる？</text></g><g class="ans s4"><rect x="232" y="118" width="148" height="38" rx="19" fill="#3b6a4c" /><text x="306" y="143" text-anchor="middle" fill="#fff" font-size="16" font-weight="400">います、います</text></g><circle cx="86" cy="276" r="15" fill="#c2562f"/><text x="86" y="282" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">4</text><text x="112" y="282" text-anchor="start" fill="#26372f" font-size="17" font-weight="700">見張る：返事が消えたら止める</text><circle class="glow" cx="410" cy="150" r="52" fill="#f2c46b"/></g><rect x="24" y="120" width="86" height="90" rx="14" fill="#26372f" /><g class="eyes"><circle cx="56" cy="150" r="4.5" fill="#eef2ea"/><circle cx="78" cy="150" r="4.5" fill="#eef2ea"/></g><text x="67" y="232" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">送る側</text><text x="67" y="186" text-anchor="middle" fill="#eef2ea" font-size="13" font-weight="400">スイッチ</text><rect x="370" y="120" width="82" height="90" rx="14" fill="#3b6a4c" /><g class="eyes"><circle cx="400" cy="150" r="4.5" fill="#eef2ea"/><circle cx="422" cy="150" r="4.5" fill="#eef2ea"/></g><text x="411" y="232" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">受ける側</text><text x="411" y="186" text-anchor="middle" fill="#eef2ea" font-size="13" font-weight="400">カメラなど</text></svg>
+      <figcaption>接続してから1秒以内に3まで終わる。抜くと返事が消えるので、電気も止まる</figcaption>
+    </figure>
+</section>
+
+<section class="verdict wrap" aria-labelledby="split-h">
+  <h2 id="split-h" class="rise">足す箱と分ける箱</h2>
+  <p class="rise" style="--i:1">名前が似ていて混乱するが、向きが逆。<strong>送る側が非対応ならインジェクター、受ける側が非対応ならスプリッター</strong>。</p>
+  <div class="wires">
+    <figure class="drawing rise ">
+      <h4>インジェクター：電気を足す</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="ふつうのスイッチのデータにインジェクターがコンセントの電気を足し、PoE対応のカメラへ送る" font-family="inherit"><path class="sh" d="M110,100 H210"/><path class="da" d="M110,100 H210"/><path class="pw" d="M243,208 V150"/><path class="sh" d="M280,110 H390"/><path class="pw" d="M280,104 H390"/><path class="da" d="M280,117 H390"/><rect x="16" y="62" width="96" height="76" rx="14" fill="#26372f" /><g class="eyes"><circle cx="53.0" cy="86" r="4.5" fill="#eef2ea"/><circle cx="75.0" cy="86" r="4.5" fill="#eef2ea"/></g><rect x="28" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="34" cy="104" r="3" fill="#8fd19e"/><rect x="46" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="52" cy="104" r="3" fill="#8fd19e"/><rect x="64" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="70" cy="104" r="3" fill="#8fd19e"/><rect x="82" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="88" cy="104" r="3" fill="#8fd19e"/><text x="64.0" y="158" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">ふつうのスイッチ</text><rect x="226" y="186" width="34" height="44" rx="8" fill="#fff" stroke="#26372f" stroke-width="2.5"/><path d="M238,200 v14 M248,200 v14" stroke="#26372f" stroke-width="3.5" stroke-linecap="round"/><rect x="200" y="72" width="86" height="76" rx="14" fill="#c2562f" /><g class="eyes"><circle cx="232" cy="98" r="4.5" fill="#fff"/><circle cx="254" cy="98" r="4.5" fill="#fff"/></g><text x="243" y="132" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">＋</text><text x="243" y="56" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">インジェクター</text><g class="bob"><rect x="392" y="88" width="66" height="46" rx="12" fill="#3b6a4c" /><circle cx="425" cy="111" r="14" fill="#eef2ea"/><circle cx="425" cy="111" r="6" fill="#26372f"/></g><path d="M425,138 v18 M405,158 h40" stroke="#3b6a4c" stroke-width="5" stroke-linecap="round"/><text x="425" y="184" text-anchor="middle" fill="#26372f" font-size="14" font-weight="700">PoE対応カメラ</text><text x="160" y="76" text-anchor="middle" fill="#3b6a4c" font-size="13" font-weight="400">データ</text><text x="338" y="84" text-anchor="middle" fill="#69756d" font-size="13" font-weight="400">合流</text></svg>
+      <figcaption>今あるふつうのスイッチを買い替えずに、PoE対応の機器を1台だけ動かしたいとき</figcaption>
+    </figure>
+    <figure class="drawing rise ">
+      <h4>スプリッター：電気を分ける</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="PoEのケーブルをスプリッターがデータと電気に分け、PoE非対応の機器につなぐ" font-family="inherit"><path class="sh" d="M100,105 H190"/><path class="pw" d="M100,99 H190"/><path class="da" d="M100,112 H190"/><path class="sh thin" d="M270,90 C310,90 300,70 350,70"/><path class="da" d="M270,90 C310,90 300,70 350,70"/><path class="sh thin" d="M270,122 C310,122 300,145 350,145"/><path class="pw" d="M270,122 C310,122 300,145 350,145"/><rect x="10" y="62" width="96" height="76" rx="14" fill="#26372f" /><g class="eyes"><circle cx="47.0" cy="86" r="4.5" fill="#eef2ea"/><circle cx="69.0" cy="86" r="4.5" fill="#eef2ea"/></g><rect x="22" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="28" cy="104" r="3" fill="#8fd19e"/><rect x="40" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="46" cy="104" r="3" fill="#8fd19e"/><rect x="58" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="64" cy="104" r="3" fill="#8fd19e"/><rect x="76" y="112" width="13" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="82" cy="104" r="3" fill="#8fd19e"/><text x="58.0" y="158" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">PoEスイッチ</text><rect x="186" y="62" width="86" height="84" rx="14" fill="#c2562f" /><g class="eyes"><circle cx="218.0" cy="90" r="4.5" fill="#fff"/><circle cx="240.0" cy="90" r="4.5" fill="#fff"/></g><path d="M206,118 h16 m0,0 l26,-9 m-26,9 l26,9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="229.0" y="166" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">スプリッター</text><rect x="350" y="44" width="112" height="126" rx="16" fill="#fff" stroke="#26372f" stroke-width="3"/><g class="eyes"><circle cx="395.0" cy="80" r="4.5" fill="#26372f"/><circle cx="417.0" cy="80" r="4.5" fill="#26372f"/></g><path d="M397.0,94 q9,9 18,0" stroke="#26372f" stroke-width="3" fill="none" stroke-linecap="round"/><circle class="blink" cx="382.0" cy="150" r="4.5" fill="#4f9a69"/><circle class="blink b" cx="398.0" cy="150" r="4.5" fill="#4f9a69"/><circle class="blink" cx="414.0" cy="150" r="4.5" fill="#4f9a69"/><circle class="blink b" cx="430.0" cy="150" r="4.5" fill="#4f9a69"/><text x="406.0" y="194" text-anchor="middle" fill="#26372f" font-size="14" font-weight="700">PoE非対応の機器</text><text x="312" y="56" text-anchor="middle" fill="#3b6a4c" font-size="13" font-weight="400">LAN</text><text x="300" y="218" text-anchor="middle" fill="#c2562f" font-size="14" font-weight="400">電気は12Vや24Vに</text></svg>
+      <figcaption>先ほどの「25kΩの目印」をスプリッターが出し、48Vを機器に合う電圧に下げる。非対応の機器は何も知らなくていい</figcaption>
+    </figure>
+  </div>
+  <p class="pro-note rise">両方を組み合わせてもいい。スイッチも機器も非対応なら、インジェクターで足して、離れた場所のスプリッターで分ける。</p>
+
+  <h3 class="ex-h rise">気をつける相手：パッシブPoE</h3>
+  <p class="rise">「PoE」と書いてあっても、規格の外で<strong>確かめずに流しっぱなし</strong>のものがある。安い屋外アンテナの付属品などに多い。</p>
+    <figure class="drawing rise solo">
+      <h4>確かめない電気は、相手を壊すことがある</h4>
+      <svg viewBox="0 0 480 240" role="img" aria-label="パッシブPoEは相手を確かめずに電気を流し続け、非対応の機器を壊すことがある" font-family="inherit"><path class="sh" d="M130,110 H340"/><path class="pw" d="M130,104 H340"/><path class="da" d="M130,117 H340"/><rect x="24" y="66" width="110" height="84" rx="14" fill="#c2562f" /><g class="eyes"><circle cx="68" cy="94" r="4.5" fill="#fff"/><circle cx="90" cy="94" r="4.5" fill="#fff"/></g><text x="79" y="128" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">いつも24V</text><text x="79" y="172" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">パッシブPoE</text><circle class="smoke" cx="385" cy="56" r="9" fill="#69756d"/><circle class="smoke b" cx="408" cy="54" r="12" fill="#69756d"/><g class="shake"><rect x="340" y="64" width="112" height="76" rx="14" fill="#26372f" /><path d="M378,86 l12,12 m0,-12 l-12,12 M402,86 l12,12 m0,-12 l-12,12" stroke="#eef2ea" stroke-width="4" stroke-linecap="round"/><path d="M384,122 q12,-10 24,0" stroke="#eef2ea" stroke-width="3.5" fill="none" stroke-linecap="round"/></g><text x="396" y="164" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">非対応の機器</text><text x="238" y="80" text-anchor="middle" fill="#c2562f" font-size="15" font-weight="700">確かめずに流す</text></svg>
+      <figcaption>「Passive」「24V PoE」と書かれたものは、指定された機器にだけ使う。買うときは「IEEE 802.3af/at準拠」の表記を探す</figcaption>
+    </figure>
+</section>
+
+<section class="verdict wrap" aria-labelledby="wise-h">
+  <h2 id="wise-h" class="rise">WISE-4050につなぐなら</h2>
+  <p class="rise" style="--i:1">WISE-4050の電源は10〜30V。調べた範囲ではPoE対応の記載がなく、スプリッターの出番になる。<strong>有線のWISE-4050/LANなら、LANケーブル1本で通信も電源も済む</strong>。</p>
+    <figure class="drawing rise solo">
+      <h4>LANケーブル1本で動かす形</h4>
+      <svg viewBox="0 0 480 290" role="img" aria-label="スプリッターのLANをWISE-4050/LANのLAN端子へ、24Vのプラスを+Vsへ、マイナスを−Vsへつなぐ" font-family="inherit"><rect x="322" y="30" width="140" height="220" rx="16" fill="#eceee6" /><path class="sh" d="M62,110 V180 Q62,200 82,200 H150"/><path class="pw" d="M69,110 V178 Q69,194 84,194 H150"/><path class="da" d="M55,110 V182 Q55,207 80,207 H150"/><path class="sh thin" d="M232,180 C280,180 260,70 325,70"/><path class="da" d="M232,180 C280,180 260,70 325,70"/><path class="pw" d="M232,200 C290,200 270,140 325,140"/><path d="M232,222 C290,222 280,190 325,190" stroke="#26372f" stroke-width="3" fill="none"/><rect x="10" y="30" width="110" height="84" rx="14" fill="#26372f" /><g class="eyes"><circle cx="54.0" cy="54" r="4.5" fill="#eef2ea"/><circle cx="76.0" cy="54" r="4.5" fill="#eef2ea"/></g><rect x="22" y="88" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="28" cy="80" r="3" fill="#8fd19e"/><rect x="44" y="88" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="50" cy="80" r="3" fill="#8fd19e"/><rect x="65" y="88" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink" cx="71" cy="80" r="3" fill="#8fd19e"/><rect x="86" y="88" width="16" height="14" rx="3" fill="#0f1a15"/><circle class="blink b" cx="92" cy="80" r="3" fill="#8fd19e"/><text x="65.0" y="134" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700"></text><rect x="146" y="160" width="86" height="84" rx="14" fill="#c2562f" /><g class="eyes"><circle cx="178.0" cy="188" r="4.5" fill="#fff"/><circle cx="200.0" cy="188" r="4.5" fill="#fff"/></g><path d="M166,216 h16 m0,0 l26,-9 m-26,9 l26,9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="189.0" y="264" text-anchor="middle" fill="#26372f" font-size="15" font-weight="700">スプリッター</text><circle cx="330" cy="70" r="7" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="346" y="76" text-anchor="start" fill="#26372f" font-size="16" font-weight="700">LAN</text><circle cx="330" cy="140" r="7" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="346" y="146" text-anchor="start" fill="#26372f" font-size="16" font-weight="700">+Vs</text><circle cx="330" cy="190" r="7" fill="#fff" stroke="#26372f" stroke-width="2.5"/><text x="346" y="196" text-anchor="start" fill="#26372f" font-size="16" font-weight="700">−Vs</text><text x="392" y="236" text-anchor="middle" fill="#69756d" font-size="14" font-weight="400">WISE-4050/LAN</text><text x="321" y="128" text-anchor="end" fill="#c2562f" font-size="13" font-weight="700">24V＋</text><text x="300" y="232" text-anchor="end" fill="#26372f" font-size="14" font-weight="700">24V−</text><text x="130" y="68" text-anchor="start" fill="#26372f" font-size="15" font-weight="700">PoEスイッチ</text></svg>
+      <figcaption>24Vを端子台で出すスプリッターなら、そのまま+Vsと−Vsへ。プラスとマイナスはテスターで確かめてからつなぐ</figcaption>
+    </figure>
+  <div class="verdict-cols">
+    <div class="verdict-col rise" style="--i:1">
+      <h3>選ぶときに見るところ</h3>
+      <ul>
+        <li><strong>出力の電圧</strong>：12Vか24V。5V品は動かない。積層信号灯も動かすなら24V</li>
+        <li><strong>規格</strong>：IEEE 802.3af準拠。スイッチ側も同じ規格に</li>
+        <li><strong>出口の形</strong>：端子台か、DCプラグか。プラグなら変換端子が要る</li>
+        <li><strong>例</strong>：MOXA SPL-24は802.3af準拠、24V・最大12.95W、3ピンの端子台</li>
+      </ul>
+    </div>
+    <div class="verdict-col rise" style="--i:2">
+      <h3>電力は足りるか</h3>
+      <ul>
+        <li>WISE-4050の消費は<strong>24Vで2.2W</strong>。802.3afで十分</li>
+        <li>残りでランプや小さなロックも動く。ただし合計は<strong>スプリッターの出力以内</strong>に</li>
+        <li>電磁ロックは動く瞬間に大きく食う。最大値で計算する</li>
+        <li>スイッチ側にも<strong>全ポート合計の上限</strong>がある</li>
+      </ul>
+    </div>
+  </div>
+  <p class="pro-note rise">無線版のWISE-4050でも電源としては使えるが、データはWi-Fiなので、スプリッターのLANの口は余る。</p>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-inner faq-solo">
+    <div class="faq-left">
+      <h2 id="faq-h" class="rise">気になる点</h2>
+      <dl class="faq-facts rise" style="--i:1">
+        <div><dt>調べた日</dt><dd>2027年1月1日</dd></div>
+        <div><dt>調べ方</dt><dd>検索結果に出た要約と抜粋で確認。原文のページと規格書は開けていない</dd></div>
+        <div><dt>裏取り</dt><dd>届く量の25.5W・51W・71.3Wと、分類の電圧は一般に知られた値で、今回の検索では確かめきれていない</dd></div>
+        <div><dt>検証</dt><dd>実機では試していない</dd></div>
+      </dl>
+      <div class="qa">
+        <details class="rise">
+          <summary>WISE-4050に48Vをそのまま入れたら？</summary>
+          <p>上限の30Vを超えるので壊れるおそれがある。PoEの線を切って直接つなぐのは絶対にやらない。電圧を下げるのもスプリッターの仕事。</p>
+        </details>
+        <details class="rise">
+          <summary>どこまで延ばせる？</summary>
+          <p>LANケーブルと同じ100mまで。ただし細いケーブルや、アルミに銅をかぶせた安い線（CCA）は熱を持ちやすく、電圧も下がる。PoEには銅線のケーブルを使う。</p>
+        </details>
+        <details class="rise">
+          <summary>スプリッターを使うと遅くなる？</summary>
+          <p>製品しだい。100Mbpsまでのものと、ギガビット対応のものがある。WISE-4050/LANは10/100Mbpsなので、100Mbps品で足りる。</p>
+        </details>
+        <details class="rise">
+          <summary>LANの分配器と同じ？</summary>
+          <p>違う。「LANスプリッター」という名前で、1本の線を2台で分け合う部品も売られている。欲しいのは<strong>電気とデータを分ける「PoEスプリッター」</strong>。名前だけで選ぶと間違える。</p>
+        </details>
+      </div>
+      <a class="btn faq-btn" href="../di-do-com/">+Vsと−Vsの話に戻る</a>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion" class="conclusion wrap" aria-labelledby="conclusion-h">
+  <h2 id="conclusion-h" class="rise">結論</h2>
+  <ul class="conclusion-list">
+    <li class="rise"><strong>PoEは、昔の電話と同じ発想。</strong>通信の線で電気も送れば、コンセントがいらない</li>
+    <li class="rise" style="--i:1"><strong>混ざらないのは、データが「差」だから。</strong>2本を同じだけ持ち上げても、差は変わらない</li>
+    <li class="rise" style="--i:2"><strong>壊れないのは、先に確かめるから。</strong>確かめないパッシブPoEだけは別物として扱う</li>
+    <li class="rise" style="--i:3"><strong>インジェクターは足す、スプリッターは分ける。</strong>受ける側が非対応なら、スプリッター</li>
+  </ul>
+  <p class="conclusion-close rise">WISE-4050/LANで試すなら、802.3af対応のスイッチかインジェクターと、24Vを出すスプリッターを1つ。窓や玄関など、コンセントから遠い場所の見張り役に向いている。</p>
+</section>
+
+</main>
+
+<footer class="back">
+  <div class="back-card">
+    <div class="back-msg">
+      <h2>調べたところ</h2>
+      <ul class="sources">
+        <li><a href="https://www.cisco.com/c/en/us/solutions/enterprise-networks/what-is-power-over-ethernet.html" rel="noopener">Cisco　What is Power over Ethernet?</a></li>
+        <li><a href="https://iol.unh.edu/news/2017/08/17/power-over-ethernet-past-present-and-future" rel="noopener">UNH-IOL　Power over Ethernet: Past, Present, and Future</a></li>
+        <li><a href="https://www.microchip.com/en-us/products/interface-networking-connectivity/ethernet/power-over-ethernet/poe-systems/poe-midspan-faqs" rel="noopener">Microchip　PoE Midspan FAQs（PowerDsineの経緯）</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Common_battery" rel="noopener">Wikipedia　Common battery</a></li>
+        <li><a href="https://www.analog.com/en/resources/technical-articles/new-power-ethernet-ltc4255-delivers-part1of3.html" rel="noopener">Analog Devices　New Power for Ethernet</a></li>
+        <li><a href="https://docs.kernel.org/next/networking/pse-pd/pse-pi.html" rel="noopener">Linux Kernel　PSE Power Interface（ピンの割り当て）</a></li>
+        <li><a href="https://www.netgear.com/hub/business/enterprise-it/active-or-passive/" rel="noopener">NETGEAR　Active or Passive PoE</a></li>
+        <li><a href="https://www.moxa.com/getmedia/88df8986-a07f-4786-8afc-45d9c60d65b0/moxa-spl-24-series-datasheet-v1.0-jpn.pdf" rel="noopener">MOXA　SPL-24シリーズ データシート</a></li>
+        <li><a href="https://internet.watch.impress.co.jp/docs/column/shimizu/1624209.html" rel="noopener">INTERNET Watch　清水理史の「イニシャルB」（スプリッター）</a></li>
+        <li><a href="https://ncin.advantech.com/products/WISE-4050LAN/mod/2B9F8DF0-9B24-4B0C-8345-58D3EFAED76E" rel="noopener">Advantech　WISE-4050/LAN 製品ページ</a></li>
+      </ul>
+    </div>
+    <div class="back-addr">
+      <p class="back-sign">気になったこと</p>
+      <ul class="back-links">
+        <li><a href="../../">記録の一覧へ</a></li>
+        <li><a href="../../?tag=電子工作">電子工作の記録</a></li>
+        <li><a href="../di-do-com/">DI・DO・DCOM・DGND・Vsの関係</a></li>
+        <li><a href="../modbus/">Modbusとは何か</a></li>
+      </ul>
+    </div>
+    <p class="imprint">動く図は自分で描いたもの。考え方を示す略図で、端子の実際の並びとは違う。情報は2027年1月1日時点。つなぐ前に、手元の機器の説明書で電圧と極性を確かめる。</p>
+  </div>
+</footer>
+
+<script src="../../js/rise.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

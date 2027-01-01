@@ -20,6 +20,7 @@ site/                     ← 公開するのはこのフォルダだけ
 
 | 日付 | 記事 | タグ |
 | --- | --- | --- |
+| 2027-01-01 | [PoE給電とスプリッター](site/posts/poe-splitter/index.html) | 電子工作, スマートホーム |
 | 2027-01-01 | [DI・DO・DCOM・DGND・Vsの関係](site/posts/di-do-com/index.html) | 電子工作, スマートホーム |
 | 2026-12-31 | [Modbusとは何か](site/posts/modbus/index.html) | 電子工作, スマートホーム |
 | 2026-11-30 | [FlaskのBlueprintとは何か](site/posts/flask-blueprint/index.html) | プログラミング, 設計 |

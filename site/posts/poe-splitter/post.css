@@ -1,0 +1,81 @@
+/* この記事だけの調整 */
+.faq-solo { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+.back-addr { padding-right: 0; }
+.ex-h { margin: var(--s7) 0 var(--s2); font-size: var(--step-lead); line-height: 1.4; }
+.code { margin: var(--s4) 0 0; background: var(--night); color: var(--night-ink); border-radius: var(--radius); padding: clamp(16px, 3vw, 32px); max-width: 860px; }
+.code pre { margin: 0; font-family: var(--font-mono); font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.9375rem); line-height: 1.7; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.code figcaption { margin-top: var(--s3); font-size: var(--step-small); color: var(--night-muted); }
+.code figcaption code { color: var(--night-ink); }
+.hero-lead code, .intro-points code, .diff code, .qa code, .verdict p code, .verdict-col code, .conclusion code { font-size: 0.9em; overflow-wrap: anywhere; }
+.changes code { background: rgba(255, 255, 255, 0.14); color: inherit; }
+.verdict-cols { margin-top: var(--s7); }
+.code pre code { background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+.code figcaption code { background: rgba(255, 255, 255, 0.14); }
+.odd-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--s4); margin: var(--s6) 0; }
+.odd { background: var(--surface); border-radius: var(--radius); padding: var(--s5); }
+.odd h3 { margin: 0 0 var(--s2); font-size: var(--step-lead); line-height: 1.4; }
+.odd p { margin: 0; }
+.odd p + p { margin-top: var(--s2); }
+.odd .parts { font-size: var(--step-small); color: var(--muted); }
+.wires { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--s4); margin-top: var(--s5); }
+.wires .drawing svg { max-width: 480px; }
+.drawing h4 { margin: 0 0 var(--s2); font-size: var(--step-body); }
+.wires + .pro-note { margin-top: var(--s4); }
+
+/* ===== 動く図 =====
+   電気＝朱の丸、データ＝緑の短い線。点線の位置をずらして流れに見せるので、止めても図として読める。 */
+.pw, .da, .sh { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sh { stroke: #d3dacd; stroke-width: 30; }
+.sh.thin { stroke-width: 18; }
+.pw { stroke: var(--signal); stroke-width: 9; stroke-dasharray: 0 24; animation: flow24 .7s linear infinite; }
+.da { stroke: #4f9a69; stroke-width: 5; stroke-linecap: butt; stroke-dasharray: 12 12; animation: flow24 .45s linear infinite; }
+@keyframes flow24 { to { stroke-dashoffset: -24; } }
+.blink { animation: blink 1.1s steps(2, jump-none) infinite; }
+.blink.b { animation-delay: -.4s; animation-duration: 1.5s; }
+@keyframes blink { from { opacity: 1; } to { opacity: .25; } }
+.ring, .shake, .bob, .grow, .eyes { transform-box: fill-box; transform-origin: center; }
+.ring { animation: ring 2.4s ease-in-out infinite; }
+@keyframes ring { 0%, 45%, 100% { transform: rotate(0); } 5%, 15%, 25%, 35% { transform: rotate(-9deg); } 10%, 20%, 30%, 40% { transform: rotate(9deg); } }
+.bob { animation: bob 2s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(3px); } to { transform: translateY(-4px); } }
+.eyes { animation: eyes 4s infinite; }
+@keyframes eyes { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.glow { animation: glow 2s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .25; } to { opacity: .8; } }
+/* エレベーター */
+.lift { animation: lift 6s ease-in-out infinite; }
+@keyframes lift { 0%, 12% { transform: translateY(150px); } 42%, 72% { transform: translateY(0); } 96%, 100% { transform: translateY(150px); } }
+.tall, .tall2 { transform-box: fill-box; transform-origin: bottom; animation: tall 1s steps(2, jump-none) infinite alternate; }
+.tall2 { animation-direction: alternate-reverse; }
+@keyframes tall { from { transform: scale(1); } to { transform: scale(.74); } }
+/* 握手の4段階（8秒で1周） */
+.step { opacity: 0; animation: step 8s infinite; }
+.s2 { animation-delay: 2s; } .s3 { animation-delay: 4s; } .s4 { animation-delay: 6s; }
+@keyframes step { 0%, 24% { opacity: 1; } 27%, 97% { opacity: 0; } 100% { opacity: 1; } }
+.ask { animation: ask 8s ease-in-out infinite; }
+.ans { animation: ans 8s ease-in-out infinite; }
+@keyframes ask { 0% { transform: translateX(0); } 9%, 100% { transform: translateX(104px); } }
+@keyframes ans { 0%, 10% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 20%, 100% { transform: translateX(-104px); opacity: 1; } }
+/* 渡してはいけない相手 */
+.shake { animation: shake .5s linear infinite; }
+@keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2px, 1px); } 75% { transform: translate(2px, -1px); } }
+.smoke { animation: smoke 2.6s ease-out infinite; }
+.smoke.b { animation-delay: -1.3s; }
+@keyframes smoke { from { transform: translateY(0); opacity: .7; } to { transform: translateY(-34px); opacity: 0; } }
+
+.hero-anim { order: 2; margin: 0; background: linear-gradient(135deg, var(--bg-lilac), var(--bg-mint)); border-radius: var(--radius); }
+.hero-anim svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; font-size: var(--step-small); color: var(--muted); }
+.legend svg { width: 60px; height: 12px; vertical-align: middle; margin-right: 8px; }
+.solo { max-width: 720px; margin-top: var(--s5); }
+.solo svg { max-width: 640px; }
+.changes .drawing { margin-top: var(--s5); color: var(--ink); }
+.motion-btn { position: fixed; right: 16px; bottom: 16px; z-index: 5; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); font: 500 .9375rem/1 var(--font-text); cursor: pointer; }
+.still svg * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-btn { display: none; }
+  main svg *, .hero svg * { animation: none !important; }
+  .step { opacity: 0; } .step.s3 { opacity: 1; }
+  .ask { transform: translateX(104px); } .ans { transform: translateX(-104px); }
+  .tall2 { transform: scale(.74); }
+}
